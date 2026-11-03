@@ -1,0 +1,37 @@
+{
+  "name": "oembagsfactory",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/run-real.mjs next next dev",
+    "dev:local": "node scripts/run-real.mjs next next dev",
+    "build": "node scripts/run-real.mjs next next build",
+    "start": "node scripts/run-real.mjs next next start",
+    "lint": "node scripts/run-real.mjs eslint eslint",
+    "typecheck": "node scripts/run-real.mjs typescript tsc --noEmit",
+    "cf:build": "node scripts/run-real.mjs @opennextjs/cloudflare opennextjs-cloudflare build",
+    "cf:deploy": "node scripts/run-real.mjs @opennextjs/cloudflare opennextjs-cloudflare deploy",
+    "cf:preview": "node scripts/run-real.mjs @opennextjs/cloudflare opennextjs-cloudflare preview",
+    "cf:dev": "node scripts/run-real.mjs wrangler wrangler dev"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
+    "next": "16.4.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "stripe": "^23.1.0"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.15",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.4",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "wrangler": "^4.156.1"
+  }
+}
