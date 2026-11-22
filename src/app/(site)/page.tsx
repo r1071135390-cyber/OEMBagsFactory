@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getAllProducts, getProducts } from "@/lib/data/products";
+import { getAllProducts } from "@/lib/data/products";
 import { processSteps, site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { USE_CASES } from "@/lib/taxonomy";
@@ -17,9 +17,9 @@ import { ProductCard } from "@/components/product-card";
 const HERO_TILE_TOP = [
   { src: "/images/ali-canvas-tote-premium.jpg" },
   { src: "/images/ali-backpack-expandable-air.jpg" },
-  { src: "/images/ali-paper-kraft-premium.jpg" },
+  { src: "/images/ali-mesh-beach-bag-rose.jpg" },
   { src: "/images/ali-duffel-travel-expandable.jpg" },
-  { src: "/images/ali-cooler-picnic-large.jpg" },
+  { src: "/images/ali-cooler-picnic-large-v2.jpg" },
   { src: "/images/ali-cooler-pizza-delivery.jpg" },
   { src: "/images/ali-laptop-puffer-macbook.jpg" },
   { src: "/images/ali-nonwoven-laminated.jpg" },
@@ -29,9 +29,9 @@ const HERO_TILE_TOP = [
 
 const HERO_TILE_BOTTOM = [
   { src: "/images/ali-laptop-tote-15-6.jpg" },
-  { src: "/images/ali-paper-flat-bottom.jpg" },
+  { src: "/images/product-travel-duffel.jpg" },
   { src: "/images/ali-paper-black-card.jpg" },
-  { src: "/images/ali-food-foil-tea.jpg" },
+  { src: "/images/product-canvas-tote.jpg" },
   { src: "/images/ali-paper-solid-colour.jpg" },
   { src: "/images/ali-backpack-hiking-lightweight.jpg" },
   { src: "/images/ali-duffel-gym-foldable.jpg" },
@@ -75,9 +75,33 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
+/**
+ * The twelve products shown under "Products our buyers order most": the
+ * long-running best sellers of each family, ordered for a balanced shelf —
+ * totes first, then promo and retail packaging, then travel, fitness and
+ * lifestyle families.
+ */
+const BEST_SELLER_SLUGS = [
+  "heavy-canvas-tote",
+  "custom-logo-canvas-tote",
+  "laminated-non-woven-carry-bag",
+  "printed-kraft-paper-carry-bag",
+  "large-insulated-cooler-picnic-bag",
+  "aluminium-foil-tea-pouch",
+  "oxford-student-backpack",
+  "waterproof-oxford-sports-duffel",
+  "canvas-yoga-mat-carry-bag",
+  "waterproof-nylon-fitness-duffel",
+  "clear-pvc-cosmetic-pouch",
+  "large-capacity-mesh-beach-tote",
+];
+
 export default async function HomePage() {
-  const featured = await getProducts({ featuredOnly: true, limit: 6 });
   const rows = await getAllProducts();
+  const bySlug = new Map(rows.map((product) => [product.slug, product]));
+  const featured = BEST_SELLER_SLUGS.map((slug) => bySlug.get(slug)).filter(
+    (product) => product !== undefined,
+  );
 
   const marketCounts: Record<string, number> = {};
   for (const useCase of USE_CASES) {
