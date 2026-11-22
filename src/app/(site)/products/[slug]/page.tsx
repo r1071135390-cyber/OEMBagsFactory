@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   getAllProducts,
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/data/products";
+import { PRODUCT_MERGE_TARGETS } from "@/lib/data/seed-product-overrides";
 import { categoryLabel, toStringArray } from "@/lib/data/seed-products";
 import {
   productMainCategoryLabel,
@@ -59,6 +60,10 @@ async function ProductDetail({
   const product = await getProductBySlug(slug);
 
   if (!product) {
+    // A merged listing keeps its URL: the buyer's old link resolves to the
+    // canonical product instead of a not-found page.
+    const target = PRODUCT_MERGE_TARGETS[slug];
+    if (target) permanentRedirect(`/products/${target}`);
     notFound();
   }
 

@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
       // Scratch scripts log or swallow caught errors on purpose.
       "@typescript-eslint/no-unused-vars": [
         "warn",
-        { caughtErrors: "none" },
+        { caughtErrors: "none", varsIgnorePattern: "^_" },
       ],
     },
   },

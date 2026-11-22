@@ -11,6 +11,12 @@
  */
 
 import { materialPhrase, parseSpecs } from "./classify.mjs";
+import {
+  PHRASE_KINDS,
+  capitalizePhrase,
+  qualifierPhrases,
+  wordSet,
+} from "./vocabulary.mjs";
 
 /** Human label for each subcategory, singular, used in product names. */
 export const SUB_SINGULAR = {
@@ -143,20 +149,54 @@ const USE_PHRASES = {
 };
 
 /**
+ * Closure values that describe something other than how the bag closes.
+ * A top handle is a carry, an open top has no closure at all.
+ */
+const NON_CLOSURE_VALUES = new Set([
+  "top handle", "shoulder", "open", "open top", "none", "no closure",
+  "other", "durable", "pull on", "string",
+]);
+
+/** Closures read from a single published closure value. */
+const CLOSURE_SPEC_RULES = [
+  ["zip closure", /\bzip(?:per)?s?\b/i],
+  ["drawstring closure", /\bdrawstring\b|\bcinch\b/i],
+  ["magnetic closure", /\bmagnetic\b/i],
+  ["hook-and-loop closure", /\bvelcro\b|\bhook[\s-]*(?:and|&)[\s-]*loop\b/i],
+  ["buckle closure", /\bbuckle\b/i],
+  ["snap closure", /\bsnap\b|\bpress stud\b/i],
+  ["button closure", /\bbutton\b/i],
+  ["clasp closure", /\bclasp\b/i],
+];
+
+/** Closures the product's own title states outright. */
+const CLOSURE_TITLE_RULES = [
+  ["zip closure", /\bzip(?:per)?\s+closure\b/i],
+  ["drawstring closure", /\bdrawstring\s+closure\b/i],
+  ["magnetic closure", /\bmagnetic\s+closure\b/i],
+  [
+    "hook-and-loop closure",
+    /\b(?:velcro|hook[\s-]*(?:and|&)[\s-]*loop)\s+closure\b/i,
+  ],
+  ["buckle closure", /\bbuckle\s+closure\b/i],
+  ["snap closure", /\bsnap\s+closure\b/i],
+  ["button closure", /\bbutton\s+closure\b/i],
+  ["clasp closure", /\bclasp\s+closure\b/i],
+];
+
+/**
  * Structural facts extracted from the product's own title and specification
  * block. Only attributes that describe how the bag is built are kept —
  * marketing adjectives from the source marketplace are dropped.
+ *
+ * Every rule here matches a single, verifiable attribute. The rules that
+ * describe how the bag closes live in CLOSURE_SPEC_RULES and
+ * CLOSURE_TITLE_RULES and are extracted separately.
  */
 const STRUCTURE_RULES = [
-  ["zip closure", /\bzip(?:per)?\b(?!\s*lock)|closure:\s*zip/i],
-  ["drawstring closure", /\bdrawstring\b|\bcinch\b/i],
-  ["buckle closure", /\bbuckle\b/i],
-  ["snap closure", /\bsnap\b|\bpress stud\b|\bbutton\b/i],
-  ["magnetic closure", /\bmagnetic\b/i],
-  ["hook-and-loop closure", /\bvelcro\b|\bhook-and-loop\b|\bhook\s*&\s*loop\b/i],
   ["rope handles", /\brope handle|\brope carry|\bjute handle/i],
   ["webbing handles", /\bwebbing handle|\bwebbing carry|\bwebbing strap/i],
-  ["reinforced handles", /\breinforced\b|\bbar[\s-]?tack/i],
+  ["reinforced handles", /\breinforced handle|\breinforced carry|\bbar[\s-]?tack/i],
   ["shoulder strap", /\bshoulder strap/i],
   ["trolley sleeve", /\btrolley sleeve/i],
   ["reinforced base", /\breinforced base|\bboxed base|\bflat base|\bsquare base/i],
@@ -169,12 +209,16 @@ const STRUCTURE_RULES = [
   ["mesh panel", /\bmesh\s*(?:panel|pocket|side|section|back)\b/i],
   ["lined interior", /\blining\b|\blined\b/i],
   ["divider pockets", /\bdivider\b|\bcompartmental/i],
-  ["zip pocket", /\bpocket/i],
+  ["zip pocket", /\bzip(?:per)?(?:ed)?\s+pocket\b/i],
+  ["pocket", /\bpocket\b/i],
   ["expandable", /\bexpandable|\bexpands\b/i],
   ["foldable", /\bfoldable|\bfold[\s-]?away|\bfoldable design/i],
   ["laminated", /\blaminat/i],
   ["quilted", /\bquilt/i],
-  ["insulated", /\binsulated|\bthermal\b|\bfoil[\s-]?lining|\bpeva liner/i],
+  [
+    "insulated",
+    /\binsulated\b|\bthermal\b(?!\s*(?:print|transfer|decorat))|\bfoil[\s-]?lining\b|\bpeva\s+liner\b/i,
+  ],
   ["water-resistant", /\bwater[\s-]?resistant|\bwater[\s-]?repellent|\bcoated waterproof/i],
   ["transparent", /\btransparent\b|\bclear\b/i],
   ["reflective", /\breflective/i],
@@ -186,68 +230,22 @@ const STRUCTURE_RULES = [
  * Spec-sheet fields that describe how the bag is built. The scraper stores
  * them as "Key specifications — Closure Type: Zipper; Lining Material: …".
  * The field names below are the ones the marketplace actually publishes.
+ *
+ * Only single-valued fields are read. A field that lists several options is
+ * the manufacturer's menu, not a fact about this product.
  */
 const STRUCTURE_SPEC_FIELDS = [
-  "closure type",
+  "style",
   "feature",
   "interior",
-  "lining material",
   "carrying system",
   "number of compartments",
 ];
 
-/** Words that must never appear in a product name. */
-const BANNED_NAME_WORDS = [
-  "oem", "odm", "manufacturer", "factory", "supplier", "wholesale", "custom",
-  "customized", "customised", "cheap", "best", "top", "high quality",
-  "hot selling", "bsci", "sgs", "eco-friendly", "eco friendly", "recycled",
-  "free sample", "100%", "price", "promotional", "business", "gift",
-  "fashion", "shopping", "travel", "daily", "portable", "durable",
-  "waterproof", "lightweight", "fashionable", "new", "hot", "2025", "2026",
-];
-
-/** Generic bag vocabulary that never helps to tell two products apart. */
-const NOISE_TOKENS = new Set([
-  "bag", "bags", "pouch", "pouches", "tote", "totes", "pack", "packs", "case",
-  "cases", "sack", "sacks", "holder", "holders", "backpack", "backpacks",
-  "sleeve", "sleeves", "cover", "covera", "carryall", "purse", "basket",
-  "shopping", "carry", "organizer", "organiser", "storage", "for", "with",
-  "the", "and", "from", "your", "our", "this", "that", "type", "style",
-  "fashion", "fashionable", "trend", "trendy", "modern", "classic", "casual",
-  "simple", "basic", "high", "quality", "best", "top", "new", "hot", "sale",
-  "cheap", "wholesale", "custom", "customized", "customised", "customize",
-  "logo", "printed", "print", "printing", "personalized", "personalised",
-  "wholesaleprice", "us", "piece", "pieces", "pcs", "pc", "set", "sets",
-  "large", "small", "medium", "mini", "big", "extra", "super", "nice",
-  "good", "multi", "multi-function", "multifunction", "multipurpose",
-  "eco", "friendly", "environment", "environmental", "recycle", "recycled",
-  "premium", "luxury", "luxurious", "elegant", "fashionstyle", "fine",
-  "drawstring", "cinch", "cord", "string", "inch", "inches", "cm", "size",
-  "layer", "double", "single", "net", "color", "colour", "multicolor",
-  "pattern", "theme", "outdoor", "indoor", "unisex", "mens", "womens",
-  "boys", "girls", "women", "men", "kids", "childrens", "children", "adult",
-  "gift", "gifts", "travel", "business", "promotional",
-  "wholesales", "factory", "manufacturer", "supplier", "oem", "odm",
-  "stain", "ribbon", "colorful", "velvet", "beach", "sturdy", "portable",
-  "protective", "dustproof", "breathable", "dust", "cover", "protector",
-  "wrap", "pet", "puppy", "dog", "cat", "tool", "wrench", "gun", "rifle",
-  "ammo", "tactical", "military", "shooting", "hunting", "huntingbag",
-  "handle", "handles", "blank", "wedding", "christmas", "birthday",
-  "halloween", "easter", "anniversary", "corporate", "conference", "meeting",
-  "shopping", "supermarket", "market", "store", "mall", "retailer",
-  "promotion", "promotions", "packaging", "package", "series", "grade",
-  "stock", "batch", "item", "items", "goods", "product", "products",
-]);
-
-/** Material words that already identify the fabric, not the product type. */
-const MATERIAL_TOKENS = new Set([
-  "cotton", "canvas", "polyester", "nylon", "oxford", "non", "woven",
-  "nonwoven", "jute", "hessian", "burlap", "kraft", "paper", "dupont",
-  "pu", "pvc", "vinyl", "felt", "mesh", "silk", "linen", "muslin", "eva",
-  "peva", "tpu", "corduroy", "aluminium", "aluminum", "foil", "leather",
-  "waterproof", "recycled", "organic", "poly", "cloth", "fabric", "textile",
-  "ripstop", "satin", "denim", "fleece", "tweed", "suede", "fur",
-]);
+/**
+ * The curated word lists live in vocabulary.mjs so the namer and the
+ * vocabulary can never drift apart.
+ */
 
 /** Material phrase -> adjective used in sentences. */
 const MATERIAL_ADJECTIVE = {
@@ -309,31 +307,8 @@ const MATERIAL_FAMILY = {
   leather: "hide",
 };
 
-/** Descriptors that may be used to tell two products in a family apart. */
-const DESCRIPTOR_WORDS = new Set([
-  "black", "white", "red", "blue", "green", "pink", "yellow", "brown",
-  "grey", "gray", "beige", "navy", "purple", "orange", "khaki", "silver",
-  "gold", "plaid", "striped", "floral", "camo", "camouflage", "two", "tone",
-  "blank", "recycled", "reusable", "foldable", "folding", "waterproof",
-  "lightweight", "heavy", "thick", "thin", "extra", "large", "small",
-  "medium", "mini", "big", "jumbo", "leather", "metal", "aluminium",
-  "aluminum", "bamboo", "wheat", "straw", "palm", "vintage", "retro",
-  "classic", "printed", "plain", "natural", "soft", "hard", "square",
-  "round", "oval", "vertical", "horizontal", "tall", "wide", "compact",
-]);
-
 /** Acronyms that take "a", not "an". */
 const CONSONANT_SOUND_ACRONYMS = new Set(["pvc", "pu", "eva", "peva", "tpu", "pet"]);
-
-/** Split a phrase into lower-case word tokens. */
-function wordSet(text) {
-  return new Set(
-    String(text ?? "")
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter(Boolean),
-  );
-}
 
 /** Do the two phrases share at least one significant word? */
 function overlaps(a, b) {
@@ -359,21 +334,27 @@ export function materialAdjective(materials, specMaterial) {
   return clean;
 }
 
-/** Shorten a size string to a readable dimension. */
-function formatSize(value) {
+/**
+ * The value of a published field, but only when it names one option.
+ *
+ * The marketplace fills several spec fields with the whole menu the factory
+ * offers ("Zipper, Button, HOOK&LOOP, …"). A menu is not a fact about this
+ * product, so the field is dropped instead of guessed at.
+ */
+function singleValue(value) {
   const text = String(value ?? "").trim();
   if (!text) return "";
-  const dimension = text.match(
-    /(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)(?:\s*[x×*]\s*(\d+(?:\.\d+)?))?/i,
-  );
-  if (dimension) {
-    const parts = [dimension[1], dimension[2], dimension[3]].filter(Boolean);
-    if (parts.some((part) => Number(part) > 500)) return "";
-    return `${parts.join(" × ")} cm`;
-  }
-  const litres = text.match(/(\d+(?:\.\d+)?)\s*(?:l|litre|liter)\b/i);
-  if (litres) return `${litres[1]}L`;
-  return "";
+  if (/[,;|]/.test(text)) return "";
+  return text;
+}
+
+/** A published field split into the options it lists. */
+function optionList(value) {
+  const raw = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+  return raw
+    .split(/[,;|]/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
 }
 
 /** Read a dimension straight out of the raw title. */
@@ -391,78 +372,139 @@ function dimensionFromText(text) {
  * The published size of a product, quoted the way the source states it.
  *
  * The marketplace publishes size bands ("Medium(30-50cm)", "Large(>50cm)"),
- * plain dimensions, litre capacities and inch lengths. Each is turned into a
- * phrase that can be dropped into a sentence without overstating the value.
+ * plain dimensions and inch lengths. Each is turned into a phrase that can be
+ * dropped into a sentence without overstating the value.
+ *
+ * A field that lists several options is the manufacturer's size menu, not a
+ * size for this product, so nothing is published for it. Litre capacities
+ * are read by capacityPhrase() instead — they are a different fact.
  */
-export function sizePhrase(values) {
-  const list = (Array.isArray(values) ? values : [values])
-    .filter(Boolean)
-    .flatMap((value) => String(value).split(/[,;|]/))
-    .map((value) => value.trim())
-    .filter(Boolean);
-  for (const text of list) {
-    if (!text) continue;
+export function sizePhrase(value) {
+  const text = singleValue(value);
+  if (!text) return "";
 
-    const band = text.match(
-      /^(.+?)\s*\(\s*(\d+(?:\.\d+)?)\s*[-–—~]\s*(\d+(?:\.\d+)?)\s*cm\s*\)$/i,
-    );
-    if (band) {
-      return `${lowerArticle(band[1])} ${band[1].toLowerCase()} size (${band[2]}–${band[3]} cm)`;
-    }
+  const band = text.match(
+    /^(.+?)\s*\(\s*(\d+(?:\.\d+)?)\s*[-–—~]\s*(\d+(?:\.\d+)?)\s*cm\s*\)$/i,
+  );
+  if (band) {
+    return `${lowerArticle(band[1])} ${band[1].toLowerCase()} size (${band[2]}–${band[3]} cm)`;
+  }
 
-    const over = text.match(/^(.+?)\s*\(\s*>\s*(\d+(?:\.\d+)?)\s*cm\s*\)$/i);
-    if (over) {
-      return `${lowerArticle(over[1])} ${over[1].toLowerCase()} size (over ${over[2]} cm)`;
-    }
+  const over = text.match(/^(.+?)\s*\(\s*>\s*(\d+(?:\.\d+)?)\s*cm\s*\)$/i);
+  if (over) {
+    return `${lowerArticle(over[1])} ${over[1].toLowerCase()} size (over ${over[2]} cm)`;
+  }
 
-    const under = text.match(/^(.+?)\s*\(\s*max[^)]*?<\s*(\d+(?:\.\d+)?)\s*cm\s*\)$/i);
-    if (under) {
-      return `${lowerArticle(under[1])} ${under[1].toLowerCase()} size (under ${under[2]} cm)`;
-    }
+  const under = text.match(/^(.+?)\s*\(\s*max[^)]*?<\s*(\d+(?:\.\d+)?)\s*cm\s*\)$/i);
+  if (under) {
+    return `${lowerArticle(under[1])} ${under[1].toLowerCase()} size (under ${under[2]} cm)`;
+  }
 
-    const dimension = text.match(
-      /(\d+(?:\.\d+)?)\s*[dwlh]?\s*[x×*]\s*(\d+(?:\.\d+)?)(?:\s*[dwlh]?\s*[x×*]\s*(\d+(?:\.\d+)?))?\s*(cm|mm|inch(?:es)?|in|centimet(?:er|re)s?|met(?:er|re)s?)?/i,
-    );
-    if (dimension) {
-      const parts = [dimension[1], dimension[2], dimension[3]].filter(Boolean);
-      if (!parts.some((part) => Number(part) > 500)) {
-        const unit = dimension[4] ? unitPhrase(dimension[4]) : "";
-        return unit ? `${parts.join(" × ")} ${unit} size` : `${parts.join(" × ")} size`;
-      }
-    }
-
-    const litreRange = text.match(
-      /(\d+(?:\.\d+)?)\s*[-–—~]\s*(\d+(?:\.\d+)?)\s*l(?:itre|iter)?\b/i,
-    );
-    if (litreRange) {
-      return `a capacity of ${litreRange[1]} to ${litreRange[2]} litres`;
-    }
-
-    const belowLitres = text.match(/^below\s*(\d+(?:\.\d+)?)\s*l(?:itre|iter)?/i);
-    if (belowLitres) {
-      return `a capacity up to ${belowLitres[1]} litres`;
-    }
-
-    const litres = text.match(/(\d+(?:\.\d+)?)\s*l(?:itre|iter)?\b/i);
-    if (litres) {
-      return `a ${litres[1]} litre capacity`;
-    }
-
-    const belowInches = text.match(/^below\s*(\d+(?:\.\d+)?)\s*(?:inch|inches|in)\b/i);
-    if (belowInches) {
-      return `a size under ${belowInches[1]} inches`;
-    }
-
-    const inches = text.match(/(\d+(?:\.\d+)?)\s*(?:inch|inches|in)\b/i);
-    if (inches) {
-      return `a ${inches[1]} inch size`;
-    }
-
-    const label = text.match(/^(extra\s+large|large|medium|small|mini|xl)\b/i);
-    if (label) {
-      return `${lowerArticle(label[1])} ${label[1].toLowerCase()} size`;
+  const dimension = text.match(
+    /(\d+(?:\.\d+)?)\s*[dwlh]?\s*[x×*]\s*(\d+(?:\.\d+)?)(?:\s*[dwlh]?\s*[x×*]\s*(\d+(?:\.\d+)?))?\s*(cm|mm|inch(?:es)?|in|centimet(?:er|re)s?|met(?:er|re)s?)?/i,
+  );
+  if (dimension) {
+    const parts = [dimension[1], dimension[2], dimension[3]].filter(Boolean);
+    if (!parts.some((part) => Number(part) > 500)) {
+      const unit = dimension[4] ? unitPhrase(dimension[4]) : "";
+      return unit ? `${parts.join(" × ")} ${unit} size` : `${parts.join(" × ")} size`;
     }
   }
+
+  const belowInches = text.match(/^below\s*(\d+(?:\.\d+)?)\s*(?:inch|inches|in)\b/i);
+  if (belowInches) {
+    return `a size under ${belowInches[1]} inches`;
+  }
+
+  const inches = text.match(/(\d+(?:\.\d+)?)\s*(?:inch|inches|in)\b/i);
+  if (inches) {
+    return `a ${inches[1]} inch size`;
+  }
+
+  const label = text.match(/^(extra\s+large|large|medium|small|mini|xl)\b/i);
+  if (label) {
+    return `${lowerArticle(label[1])} ${label[1].toLowerCase()} size`;
+  }
+
+  return "";
+}
+
+/**
+ * The published capacity of a product, quoted the way the source states it.
+ *
+ * A capacity field that holds a size band ("Medium") is not a capacity, and a
+ * field that lists several litre options is the manufacturer's capacity menu.
+ * Neither is published.
+ */
+export function capacityPhrase(value) {
+  const text = singleValue(value);
+  if (!text) return "";
+
+  const below = text.match(/^below\s*(\d+(?:\.\d+)?)\s*l(?:itre|iter)?\b/i);
+  if (below) {
+    return `a capacity up to ${below[1]} litres`;
+  }
+
+  const range = text.match(
+    /(\d+(?:\.\d+)?)\s*[-–—~]\s*(\d+(?:\.\d+)?)\s*l(?:itre|iter)?\b/i,
+  );
+  if (range) {
+    return `a capacity of ${range[1]} to ${range[2]} litres`;
+  }
+
+  const litres = text.match(/(\d+(?:\.\d+)?)\s*l(?:itre|iter)?\b/i);
+  if (litres) {
+    return `a ${litres[1]} litre capacity`;
+  }
+
+  return "";
+}
+
+/**
+ * The size published for this product.
+ *
+ * Only a single published option counts. A field that lists several sizes is
+ * the manufacturer's size menu, and naming the first of them would state a
+ * size this product does not have.
+ */
+function resolveSize(specs, rawTitle, product) {
+  const specSize = singleValue(specs.size);
+  if (specSize) {
+    const phrase = sizePhrase(specSize);
+    if (phrase) return phrase;
+  }
+
+  const titleDimension = dimensionFromText(rawTitle);
+  if (titleDimension) return `${titleDimension} size`;
+
+  const sizes = optionList(product.sizes);
+  if (sizes.length === 1) {
+    const phrase = sizePhrase(sizes[0]);
+    if (phrase) return phrase;
+  }
+
+  return "";
+}
+
+/**
+ * The capacity published for this product.
+ *
+ * The source publishes it either in the capacity field or in the size list.
+ * A single litre figure is used; a menu of litre options is not.
+ */
+function resolveCapacity(specs, product) {
+  const specCapacity = singleValue(specs.capacity);
+  if (specCapacity) {
+    const phrase = capacityPhrase(specCapacity);
+    if (phrase) return phrase;
+  }
+
+  const sizes = optionList(product.sizes);
+  if (sizes.length === 1) {
+    const phrase = capacityPhrase(sizes[0]);
+    if (phrase) return phrase;
+  }
+
   return "";
 }
 
@@ -480,19 +522,19 @@ function unitPhrase(unit) {
   return "inch";
 }
 
-/** Capitalise a token list into a readable phrase. */
-function titleCase(tokens) {
-  return tokens
-    .map((token) =>
-      token
-        .split(/[-/]/)
-        .map((part) =>
-          part.length <= 3 && part !== "pet" && part !== "eco"
-            ? part.toUpperCase()
-            : part.charAt(0).toUpperCase() + part.slice(1),
-        )
-        .join("-"),
-    )
+/**
+ * The category name in lower case for use inside a sentence.
+ *
+ * Material acronyms keep their capitals — a PVC bag, never a "pvc bag".
+ */
+function lowerBase(sub) {
+  const singular = SUB_SINGULAR[sub] ?? "Bag";
+  return singular
+    .split(" ")
+    .map((word) => {
+      const lower = word.toLowerCase();
+      return CONSONANT_SOUND_ACRONYMS.has(lower) ? word.toUpperCase() : lower;
+    })
     .join(" ");
 }
 
@@ -509,97 +551,51 @@ export function articleFor(phrase) {
 }
 
 /**
- * Pull a distinguishing feature phrase out of the raw title so two products
- * in the same subcategory do not end up with the same name.
+ * Rank the candidate phrases of a product for use in its name.
  *
- * Only structural features qualify. Dimensions and capacities are weak
- * identifiers, so they are used as a name suffix instead.
- */
-export function featurePhrase(product, sub, base = "") {
-  const text = String(product.name ?? "");
-  const lower = text.toLowerCase();
-
-  const candidates = [
-    ["Roll-Top", /roll[\s-]?top/],
-    ["Foldable", /foldable|fold[\s-]?away|folding/],
-    ["Insulated", /insulated|thermal|cooler/],
-    ["Water-Resistant", /water[\s-]?resistant|water[\s-]?repellent/],
-    ["Structured", /structured|gusset|box(?:ed)?[\s-]?base/],
-    ["Laminated", /laminat/],
-    ["Jute-Bottom", /jute[\s-]?bottom|hessian/],
-    ["Rope-Handle", /rope[\s-]?handle|rope[\s-]?carry/],
-    ["Reinforced", /reinforced|bar[\s-]?tack|heavy[\s-]?duty/],
-    ["Padded", /padded|cushioned|air[\s-]?cushion/],
-    ["Reflective", /reflective/],
-    ["Transparent", /transparent|\bclear\b/],
-    ["Magnetic", /magnetic/],
-    ["Quilted", /quilted/],
-    ["Expandable", /expandable/],
-  ];
-
-  const baseWords = wordSet(base);
-  const subWords = wordSet(sub);
-
-  for (const [label, pattern] of candidates) {
-    if (!pattern.test(lower)) continue;
-    const labelWords = wordSet(label);
-    // Skip the label when the subcategory or the base name already says it.
-    let redundant = false;
-    for (const token of labelWords) {
-      if (baseWords.has(token) || subWords.has(token)) {
-        redundant = true;
-        break;
-      }
-    }
-    if (redundant) continue;
-    return label;
-  }
-
-  return "";
-}
-
-/**
- * Extract the meaningful, type-free words from the source title. They are
- * the only honest way to tell two same-subcategory products apart.
+ * Two forces decide the order:
  *
- * A colour, shape or finish word is preferred because it is unambiguous. A
- * generic noun from the raw listing is only used when no descriptor exists.
+ *   - Kind. A structural fact ("Anti-Theft", "Insulated") names a product
+ *     better than a component ("Soft-Handle") and a component better than the
+ *     way it closes. PHRASE_KINDS holds that order.
+ *   - Rarity. A phrase most of the siblings in the same subcategory share
+ *     tells a buyer nothing, so it never leads the name however strong its
+ *     kind is.
+ *
+ * @param {Array<{phrase: string, kind: string}>} phrases
+ * @param {string} sub   the subcategory slug
+ * @param {object} stats  rarity tables from buildTokenStats()
  */
-export function distinguishingWords(product, sub, feature, base = "") {
-  const source = String(product.source_title || product.name || "");
-  const tokens = source
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
+export function rankPhrases(phrases, sub, stats) {
+  const counts = stats?.bySub?.get(sub);
+  const size = stats?.subSize?.get(sub) ?? 0;
+  const total = stats?.total ?? 0;
 
-  const featureWords = wordSet(feature);
-  const subWords = wordSet(sub);
-  const baseWords = wordSet(base);
-
-  const descriptors = [];
-  const generic = [];
-  for (const token of tokens) {
-    if (token.length < 3) continue;
-    if (featureWords.has(token)) continue;
-    if (MATERIAL_TOKENS.has(token)) continue;
-    if (BANNED_NAME_WORDS.includes(token)) continue;
-    if (/^\d+$/.test(token)) continue;
-    if (NOISE_TOKENS.has(token)) continue;
-    if (descriptors.includes(token) || generic.includes(token)) continue;
-    // The category name already carries these words — repeating them would
-    // produce "Foldable Reusable Cotton Canvas Foldable Tote Bag".
-    if (subWords.has(token) || baseWords.has(token)) continue;
-    if (DESCRIPTOR_WORDS.has(token)) {
-      if (descriptors.length < 2) descriptors.push(token);
-      continue;
-    }
-    // A noun that is not part of the category vocabulary can still identify
-    // a product, e.g. "hammock", "saddle", "picnic".
-    if (generic.length < 2) generic.push(token);
-  }
-
-  const picked = descriptors.length ? descriptors : generic;
-  return picked.slice(0, 2);
+  return phrases
+    .map((entry) => {
+      const key = entry.phrase.toLowerCase();
+      const count = counts?.get(key) ?? 1;
+      const share = size ? count / size : 0;
+      const kind = PHRASE_KINDS[entry.kind] ?? 15;
+      // A phrase shared by most of the subcategory separates nothing, so it
+      // is pushed behind every phrase that does separate.
+      const effective = kind + (share > 0.4 ? 50 : 0);
+      return { ...entry, count, share, effective };
+    })
+    .filter((entry) => {
+      // A phrase the whole catalogue shares is a marketplace default, not a
+      // fact about this product. "Geometric" as a pattern type sits on almost
+      // half of the listings, so naming a product after it would state
+      // nothing and mislead the buyer.
+      const globalShare = total ? (stats.global.get(entry.phrase.toLowerCase()) ?? 0) / total : 0;
+      return globalShare <= 0.4;
+    })
+    .sort(
+      (a, b) =>
+        a.effective - b.effective ||
+        a.count - b.count ||
+        a.phrase.localeCompare(b.phrase),
+    );
 }
 
 /**
@@ -633,55 +629,128 @@ export function materialAgrees(material, base) {
 }
 
 /**
- * Build a unique, factual product name.
+ * The capacity figure a product publishes, in the form used in a name.
+ *
+ * Only a single published value counts. A capacity field that lists several
+ * litre options is the manufacturer's menu, not this product's capacity.
+ *
+ * @returns {string} e.g. "36L", or "" when nothing is published
+ */
+export function capacityFigure(specs, product) {
+  const candidates = [singleValue(specs.capacity)];
+  const sizes = optionList(product.sizes);
+  if (sizes.length === 1) candidates.push(sizes[0]);
+
+  for (const value of candidates) {
+    // Anchored, exact single figures only. A range ("20-37 litre") is the
+    // factory's size run, not this product's capacity, and taking its first
+    // or last number would publish a capacity the product does not have.
+    const match = String(value ?? "")
+      .trim()
+      .match(/^(\d+(?:\.\d+)?)\s*l(?:itre|iter)?\b/i);
+    if (match) return `${match[1]}L`;
+  }
+  return "";
+}
+
+/**
+ * The phrases that may name this product.
+ *
+ * A phrase that repeats a word of the category name is dropped: "Foldable
+ * Foldable Tote Bag" says nothing twice.
  *
  * @param {object} product  the product record
  * @param {string} sub      the subcategory slug
- * @param {Set<string>} used  names already taken in this run
+ * @returns {Array<{phrase: string, kind: string}>}
  */
-export function buildName(product, sub, used) {
+export function namePhrases(product, sub) {
+  const base = SUB_SINGULAR[sub] ?? "Bag";
+  const baseWords = wordSet(base);
+
+  return qualifierPhrases(product, parseSpecs(product.description)).filter(
+    (entry) => {
+      const words = wordSet(entry.phrase);
+      if (!words.size) return false;
+      for (const token of words) {
+        if (baseWords.has(token)) return false;
+      }
+      return true;
+    },
+  );
+}
+
+/**
+ * Build a unique, factual product name.
+ *
+ * The name is assembled from the product's own record only:
+ *
+ *     [structure] [material] [category] [capacity]
+ *
+ * Every part is a published specification value or a word of the source
+ * title. Nothing is invented and no marketing claim is used. When a name is
+ * already taken, the next distinguishing phrase is used; a catalogue model
+ * number is the last resort.
+ *
+ * @param {object} product   the product record
+ * @param {string} sub       the subcategory slug
+ * @param {Set<string>} used names already taken in this run
+ * @param {object} stats     rarity tables from buildTokenStats()
+ */
+export function buildName(product, sub, used, stats) {
   const base = SUB_SINGULAR[sub] ?? "Bag";
   const specs = parseSpecs(product.description);
   const material = materialPhrase(product.materials, specs.material);
-  const feature = featurePhrase(product, sub, base);
-
-  const words = distinguishingWords(product, sub, feature, base);
-  const qualifier = words.length ? titleCase(words) : "";
-
-  const rawTitle = product.source_title || product.name || "";
-  const size =
-    formatSize(specs.size) ||
-    dimensionFromText(rawTitle) ||
-    formatSize(product.sizes?.[0]);
-  const capacity = formatSize(specs.capacity);
 
   // A product may not carry two materials from different families, so the
   // material prefix is only used when it agrees with the base name.
   const materialUsable = material !== "Mixed" && materialAgrees(material, base);
 
+  const ranked = rankPhrases(namePhrases(product, sub), sub, stats);
+  const prefixes = ranked.filter((entry) => entry.kind !== "litre");
+  const litres = ranked.filter((entry) => entry.kind === "litre");
+
+  const capacity = capacityFigure(specs, product);
+  const litreOptions = [...new Set([capacity, ...litres.map((e) => e.phrase)])].filter(
+    (value) => value && /^\d+(\.\d+)?L$/.test(value),
+  );
+
   const candidates = [];
-  if (feature && !overlaps(feature, base)) {
-    candidates.push(`${feature} ${base}`);
-    if (materialUsable && !overlaps(feature, material)) {
-      candidates.push(`${feature} ${material} ${base}`);
+  const push = (value) => {
+    if (value && !candidates.includes(value)) candidates.push(value);
+  };
+
+  // Tier 1 — the distinguishing phrase, the material and the category.
+  for (const entry of prefixes) {
+    if (materialUsable && !overlaps(entry.phrase, material)) {
+      push(`${entry.phrase} ${material} ${base}`);
     }
   }
-  if (materialUsable && !overlaps(material, qualifier)) {
-    candidates.push(`${material} ${base}`);
-  }
-  if (qualifier) {
-    candidates.push(`${qualifier} ${base}`);
-    if (feature && !overlaps(feature, qualifier) && !overlaps(feature, base)) {
-      candidates.push(`${feature} ${qualifier} ${base}`);
-    }
-    if (materialUsable && !overlaps(material, qualifier)) {
-      candidates.push(`${qualifier} ${material} ${base}`);
+  // Tier 2 — the capacity, the way the trade names these bags.
+  for (const litre of litreOptions) {
+    push(`${litre} ${base}`);
+    if (materialUsable && !overlaps(litre, material)) {
+      push(`${litre} ${material} ${base}`);
     }
   }
-  candidates.push(base);
-  if (size) candidates.push(`${base} ${size}`);
-  if (capacity) candidates.push(`${base} ${capacity}`);
-  if (size && qualifier) candidates.push(`${qualifier} ${base} ${size}`);
+  // Tier 3 — the distinguishing phrase on its own.
+  for (const entry of prefixes) {
+    push(`${entry.phrase} ${base}`);
+  }
+  // Tier 4 — two phrases together separate what one phrase cannot.
+  for (let i = 0; i < prefixes.length; i += 1) {
+    for (let j = i + 1; j < prefixes.length; j += 1) {
+      const first = prefixes[i].phrase;
+      const second = prefixes[j].phrase;
+      if (overlaps(first, second)) continue;
+      const combined = `${first} ${second} ${base}`;
+      if (combined.split(/\s+/).length > 6) continue;
+      push(combined);
+    }
+  }
+  // Tier 5 — the material on its own.
+  if (materialUsable) push(`${material} ${base}`);
+  // Tier 6 — the bare category.
+  push(base);
 
   for (const candidate of candidates) {
     if (!used.has(candidate.toLowerCase())) {
@@ -701,23 +770,57 @@ export function buildName(product, sub, used) {
 }
 
 /**
+ * The closure the product states for itself.
+ *
+ * The marketplace publishes "Closure Type" either as one value ("Zipper") or
+ * as the whole menu the factory offers ("Zipper, Button, HOOK&LOOP, …").
+ * Only the single value is a fact about this product; the menu is dropped.
+ * A title that names the closure outright is trusted as well.
+ */
+function closureFact(specs, title) {
+  for (const [label, pattern] of CLOSURE_TITLE_RULES) {
+    if (pattern.test(title)) return label;
+  }
+
+  const value = String(specs["closure type"] ?? "").trim();
+  if (!value || value.includes(",")) return "";
+  if (NON_CLOSURE_VALUES.has(value.toLowerCase())) return "";
+
+  for (const [label, pattern] of CLOSURE_SPEC_RULES) {
+    if (pattern.test(value)) return label;
+  }
+  return "";
+}
+
+/**
  * Structural attributes of the product, taken from the title and the
  * specification block. Marketing adjectives are deliberately excluded.
+ *
+ * Only single-valued spec fields are read. A field that lists several options
+ * is the manufacturer's menu, not a fact about this product.
  */
 export function structureFacts(product) {
   const specs = parseSpecs(product.description);
+  const title = product.source_title || product.name || "";
   const haystack = [
     product.name,
     product.source_title,
-    specs.style,
     specs.material,
-    ...STRUCTURE_SPEC_FIELDS.map((field) => specs[field]),
+    ...STRUCTURE_SPEC_FIELDS.map((field) => singleValue(specs[field])),
   ]
     .filter(Boolean)
     .join(" · ");
 
   const facts = [];
+  const closure = closureFact(specs, title);
+  if (closure) facts.push(closure);
+
+  // A published lining material means the bag is lined.
+  if (singleValue(specs["lining material"])) facts.push("lined interior");
+
   for (const [label, pattern] of STRUCTURE_RULES) {
+    // A zip pocket is already a pocket — do not say both.
+    if (label === "pocket" && facts.includes("zip pocket")) continue;
     if (pattern.test(haystack) && !facts.includes(label)) facts.push(label);
   }
   return facts.slice(0, 4);
@@ -772,6 +875,8 @@ const STRUCTURE_PHRASES = {
   "drawstring closure": "a drawstring closure",
   "buckle closure": "a buckle closure",
   "snap closure": "a snap closure",
+  "button closure": "a button closure",
+  "clasp closure": "a clasp closure",
   "magnetic closure": "a magnetic closure",
   "hook-and-loop closure": "a hook-and-loop closure",
   "rope handles": "rope handles",
@@ -828,7 +933,7 @@ export function customizationFacts(customizations) {
  * @param {object} options { lead, structure, customisations }
  */
 export function buildDescription(product, name, sub, options = {}) {
-  const base = (SUB_SINGULAR[sub] ?? "Bag").toLowerCase();
+  const base = lowerBase(sub);
   const specs = parseSpecs(product.description);
   const material = materialAdjective(product.materials, specs.material);
 
@@ -844,12 +949,13 @@ export function buildDescription(product, name, sub, options = {}) {
     .slice(0, 3);
 
   const rawTitle = product.source_title || product.name || "";
-  const size = sizePhrase([
-    specs.size,
-    dimensionFromText(rawTitle),
-    ...(product.sizes ?? []),
-  ]);
-  const capacity = formatSize(specs.capacity);
+  const size = resolveSize(specs, rawTitle, product);
+  const capacity = resolveCapacity(specs, product);
+  // A hand-written lead often states the capacity itself. Saying it twice
+  // reads as padding, so the capacity is dropped when the lead has it.
+  const leadHasCapacity = Boolean(
+    options.lead && /\d\s*l(?:itre|iter)?\b/i.test(options.lead),
+  );
 
   // Sentence 1 — material and structure.
   let sentence1;
@@ -861,14 +967,21 @@ export function buildDescription(product, name, sub, options = {}) {
     const useMaterial = material && materialAgrees(material, SUB_SINGULAR[sub] ?? "Bag");
     const subject = useMaterial ? `${material} ${base}` : base;
     const bits = structure.map((fact) => STRUCTURE_PHRASES[fact] ?? fact);
-    if (capacity && !bits.some((bit) => overlaps(bit, base))) bits.push(`${capacity} capacity`);
     sentence1 = bits.length
       ? `${articleFor(subject)} ${subject} with ${joinList(bits)}.`
       : `${articleFor(subject)} ${subject}.`;
   }
 
-  // Sentence 2 — the published size.
-  const sentence2 = size ? `Offered in ${size}.` : "";
+  // Sentence 2 — the published size and capacity.
+  const capacityText = leadHasCapacity ? "" : capacity;
+  let sentence2 = "";
+  if (size && capacityText) {
+    sentence2 = `Offered in ${size}, with ${capacityText}.`;
+  } else if (size) {
+    sentence2 = `Offered in ${size}.`;
+  } else if (capacityText) {
+    sentence2 = `Offered with ${capacityText}.`;
+  }
 
   // Sentence 3 — where it is used.
   const sentence3 = usePhrases.length
@@ -916,7 +1029,7 @@ export function buildSeo(product, name, sub, mainCategory, subTitle) {
     .filter((keyword) => keyword.trim().length > 3);
 
   if (material && !overlaps(material, plural)) {
-    const candidate = `${titleCase(material.split(" "))} ${plural}`;
+    const candidate = `${capitalizePhrase(material.split(" "))} ${plural}`;
     if (!secondaries.some((keyword) => keyword.toLowerCase() === candidate.toLowerCase())) {
       secondaries.push(candidate);
     }

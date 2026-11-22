@@ -1,11 +1,49 @@
 import Link from "next/link";
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import { getAllProducts, getProducts } from "@/lib/data/products";
 import { processSteps, site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { USE_CASES } from "@/lib/taxonomy";
 import { MarketCard } from "@/components/market-card";
 import { ProductCard } from "@/components/product-card";
+
+/**
+ * The hero keeps the original banner composition — ten product tiles along
+ * the top, ten along the bottom, and two large shots at the left and right
+ * edges (20 + 2) — with the headline on the blank centre panel. Every shot
+ * is a real catalogue photo on white, hand-picked from the newest listings;
+ * shots with marketplace text or watermarks were left out.
+ */
+const HERO_TILE_TOP = [
+  { src: "/images/ali-canvas-tote-premium.jpg" },
+  { src: "/images/ali-backpack-expandable-air.jpg" },
+  { src: "/images/ali-paper-kraft-premium.jpg" },
+  { src: "/images/ali-duffel-travel-expandable.jpg" },
+  { src: "/images/ali-cooler-picnic-large.jpg" },
+  { src: "/images/ali-cooler-pizza-delivery.jpg" },
+  { src: "/images/ali-laptop-puffer-macbook.jpg" },
+  { src: "/images/ali-nonwoven-laminated.jpg" },
+  { src: "/images/ali-mesh-beach-bag-royal-blue.jpg" },
+  { src: "/images/ali-food-window-kraft.jpg" },
+];
+
+const HERO_TILE_BOTTOM = [
+  { src: "/images/ali-laptop-tote-15-6.jpg" },
+  { src: "/images/ali-paper-flat-bottom.jpg" },
+  { src: "/images/ali-paper-black-card.jpg" },
+  { src: "/images/ali-food-foil-tea.jpg" },
+  { src: "/images/ali-paper-solid-colour.jpg" },
+  { src: "/images/ali-backpack-hiking-lightweight.jpg" },
+  { src: "/images/ali-duffel-gym-foldable.jpg" },
+  { src: "/images/ali-mesh-beach-bag-yellow.jpg" },
+  { src: "/images/ali-food-matte-snack.jpg" },
+  { src: "/images/ali-nonwoven-drawstring.jpg" },
+];
+
+const HERO_LARGE = [
+  { src: "/images/ali-canvas-tote-shopping.jpg", side: "left" },
+  { src: "/images/ali-backpack-travel-waterproof.jpg", side: "right" },
+] as const;
 
 const stats = (catalogueSize: number) => [
   { value: catalogueSize.toLocaleString("en-US"), label: "Ready-made models" },
@@ -41,23 +79,6 @@ export default async function HomePage() {
   const featured = await getProducts({ featuredOnly: true, limit: 6 });
   const rows = await getAllProducts();
 
-  // Art direction: the desktop banner is 2.4:1 with a blank centre panel for
-  // the headline; the mobile banner is 2:3 portrait with the same idea.
-  const bannerDesktop = getImageProps({
-    src: "/banner-hero.jpg",
-    alt: "Custom bag products arranged around a blank centre panel",
-    width: 2400,
-    height: 1000,
-    sizes: "100vw",
-  }).props;
-  const { srcSet: bannerMobileSrcSet, ...bannerMobileProps } = getImageProps({
-    src: "/banner-hero-mobile.jpg",
-    alt: "Custom bag products arranged around a blank centre panel",
-    width: 1000,
-    height: 1500,
-    sizes: "100vw",
-  }).props;
-
   const marketCounts: Record<string, number> = {};
   for (const useCase of USE_CASES) {
     marketCounts[useCase.slug] = rows.filter((product) =>
@@ -69,19 +90,62 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero — product banner with the headline sitting in the blank centre */}
+      {/* Hero — the original banner composition rebuilt with real catalogue
+          photos: ten tiles top, ten bottom, two large shots at the sides
+          (20 + 2), headline on the blank centre panel */}
       <section className="relative isolate aspect-[2/3] overflow-hidden bg-brand-light md:aspect-[12/5]">
-        <picture className="absolute inset-0 block">
-          <source media="(min-width: 768px)" srcSet={bannerDesktop.srcSet} />
-          <source media="(max-width: 767px)" srcSet={bannerMobileSrcSet} />
-          <img
-            {...bannerMobileProps}
-            alt="Custom bag products arranged around a blank centre panel"
-            loading="eager"
-            fetchPriority="high"
-            className="h-full w-full object-cover"
-          />
-        </picture>
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(55%_75%_at_50%_50%,rgba(255,255,255,0.92),transparent_72%)]"
+        />
+
+        {/* Desktop tiles — 10 top, 10 bottom */}
+        <div aria-hidden className="absolute inset-x-0 top-0 hidden grid-cols-10 gap-2 p-2 md:grid">
+          {HERO_TILE_TOP.map((image) => (
+            <HeroTile key={image.src} src={image.src} />
+          ))}
+        </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 hidden grid-cols-10 gap-2 p-2 md:grid">
+          {HERO_TILE_BOTTOM.map((image) => (
+            <HeroTile key={image.src} src={image.src} />
+          ))}
+        </div>
+
+        {/* Desktop large shots at the left and right edges. No transform on
+            the wrapper — a transformed parent would isolate the multiply
+            blend from the banner backdrop. */}
+        {HERO_LARGE.map((image) => (
+          <div
+            key={image.src}
+            aria-hidden
+            className={`absolute hidden h-[68%] w-[13%] top-[16%] md:block ${
+              image.side === "left" ? "left-0" : "right-0"
+            }`}
+          >
+            <Image
+              src={image.src}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 13vw"
+              // White-background product photo on the light banner: multiply
+              // turns the white box transparent so the shot floats like in
+              // the original banner artwork.
+              className="object-contain mix-blend-multiply"
+            />
+          </div>
+        ))}
+
+        {/* Mobile tiles — 4 top, 4 bottom */}
+        <div aria-hidden className="absolute inset-x-0 top-0 grid grid-cols-4 gap-2 p-3 md:hidden">
+          {HERO_TILE_TOP.slice(0, 4).map((image) => (
+            <HeroTile key={image.src} src={image.src} mobile />
+          ))}
+        </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 grid grid-cols-4 gap-2 p-3 md:hidden">
+          {HERO_TILE_BOTTOM.slice(0, 4).map((image) => (
+            <HeroTile key={image.src} src={image.src} mobile />
+          ))}
+        </div>
 
         <div className="container-page relative flex h-full items-center justify-center py-16 text-center md:py-20">
           <div className="max-w-[92%] md:max-w-[72%]">
@@ -267,5 +331,20 @@ export default async function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+/** One white product tile of the hero collage. */
+function HeroTile({ src, mobile = false }: { src: string; mobile?: boolean }) {
+  return (
+    <div className="relative aspect-square overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-line/60">
+      <Image
+        src={src}
+        alt=""
+        fill
+        sizes={mobile ? "25vw" : "(min-width: 768px) 10vw"}
+        className="object-contain p-1.5 md:p-2"
+      />
+    </div>
   );
 }

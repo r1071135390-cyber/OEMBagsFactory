@@ -35,19 +35,42 @@ export function parseSpecs(description) {
   for (const part of body.split(";")) {
     const idx = part.indexOf(":");
     if (idx === -1) continue;
-    const key = part.slice(0, idx).trim().toLowerCase();
+    // The "Key specifications" label precedes the first field, so the first
+    // key arrives as "key specifications — size". Strip the label or the
+    // first field of every sheet would be unreadable.
+    const key = part
+      .slice(0, idx)
+      .trim()
+      .toLowerCase()
+      .replace(/^key specifications\s*[-—–]\s*/, "");
     const value = part.slice(idx + 1).trim();
     if (key && value) specs[key] = value;
   }
   return specs;
 }
 
-/** Shorthand: does the text contain any of the needles? */
+/**
+ * Shorthand: does the text contain any of the needles?
+ *
+ * A needle is matched on word boundaries. Plain substring matching let
+ * "cat" match "rpet" and "certification", "pet" match "competitive" and
+ * "sack" match "backpack", which filed real products under the wrong axis.
+ */
 const has = (text, needles) =>
-  needles.some((needle) => text.includes(needle));
+  needles.some((needle) => containsTerm(text, needle));
 
-/** Shorthand: does the text contain all of the needles? */
-const hasAll = (text, needles) => needles.every((needle) => text.includes(needle));
+/**
+ * Word-boundary match of a single term.
+ *
+ * The term may contain spaces, slashes, hyphens or ampersands. Only letters
+ * and digits block the match, so "non-woven" and "hook & loop" still match.
+ */
+function containsTerm(text, term) {
+  const needle = term.trim();
+  if (!needle) return false;
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i").test(text);
+}
 
 /**
  * Ordered rules.
@@ -64,8 +87,10 @@ const RULES = [
   [
     "shoe-bags",
     ({ title }) =>
-      has(title, ["shoe bag", "shoe storage bag", "shoe cover", "shoe carrier"]) ||
-      (has(title, ["drawstring", "sack", "pouch"]) && has(title, ["shoe"])),
+      has(title, ["shoe bag", "shoe storage bag", "shoe cover", "shoe carrier"]) &&
+      // A backpack with a shoe compartment is still a backpack, so the shoe
+      // wording only decides the axis when a bag is the head product.
+      !has(title, ["backpack", "rucksack"]),
   ],
   [
     "laundry-bags",
@@ -81,6 +106,7 @@ const RULES = [
         "garment bag",
         "garment cover",
         "suit bag",
+        "suit cover",
         "dress bag",
         "clothing cover",
         "apparel cover",
@@ -90,7 +116,10 @@ const RULES = [
   ],
   [
     "packing-cubes",
-    ({ title }) => has(title, ["packing cube", "compression cube", "packing organizer", "packing organiser"]),
+    ({ title }) =>
+      has(title, ["packing cube", "compression cube", "packing organizer", "packing organiser"]) &&
+      // A travel backpack that bundles packing cubes is a backpack first.
+      !has(title, ["backpack", "rucksack"]),
   ],
   [
     "travel-organizers",
@@ -130,7 +159,7 @@ const RULES = [
   ],
   [
     "insulated-shopping-bags",
-    ({ title, mat }) =>
+    ({ title }) =>
       has(title, ["insulated tote", "insulated shopping bag", "thermal tote", "thermal shopping bag"]) ||
       (has(title, ["insulated", "thermal", "cooler"]) &&
         has(title, ["tote", "shopping", "carry bag"]) &&
@@ -221,16 +250,16 @@ const RULES = [
       has(title, ["travel", "carry on", "carry-on", "cabin", "weekend", "hiking trip", "convertible"]),
   ],
   [
+    "drawstring-backpacks",
+    ({ title }) =>
+      has(title, ["drawstring", "cinch"]) && has(title, ["backpack", "shoulder bag", "back pack"]),
+  ],
+  [
     "casual-backpacks",
     ({ title }) => has(title, ["backpack", "rucksack", "back pack", "daypack", "day pack"]),
   ],
 
   // ---- drawstring family -------------------------------------------------
-  [
-    "drawstring-backpacks",
-    ({ title }) =>
-      has(title, ["drawstring", "cinch"]) && has(title, ["backpack", "shoulder bag", "back pack"]),
-  ],
   [
     "gym-drawstring-bags",
     ({ title }) =>
@@ -316,7 +345,23 @@ const RULES = [
   ],
   [
     "pet-bags",
-    ({ title }) => has(title, ["pet", "dog", "cat", "puppy", "kitten"]) && has(title, ["bag", "carrier", "pouch", "pack", "backpack"]),
+    // Only a real pet carrier counts. A tote printed with a dog or a cat is
+    // still a tote, so an animal print alone must not decide the axis.
+    ({ title }) =>
+      has(title, [
+        "pet carrier",
+        "pet bag",
+        "pet backpack",
+        "pet pouch",
+        "dog carrier",
+        "dog bag",
+        "dog backpack",
+        "dog pouch",
+        "cat carrier",
+        "cat bag",
+        "cat backpack",
+        "cat pouch",
+      ]),
   ],
   [
     "automotive-storage-bags",
@@ -333,7 +378,17 @@ const RULES = [
   ],
   [
     "wet-bags",
-    ({ title }) => has(title, ["wet bag", "dry wet", "dry/wet", "waterproof bag", "waterproof pouch", "waterproof organizer"]),
+    // A wet bag is a bag built to hold wet clothes. A bag that merely says
+    // "waterproof" is a material claim, not a wet-and-dry compartment.
+    ({ title }) =>
+      has(title, [
+        "wet bag",
+        "wet/dry bag",
+        "dry/wet bag",
+        "wet and dry bag",
+        "wet & dry bag",
+        "two compartment wet",
+      ]),
   ],
   [
     "mesh-bags",
@@ -380,9 +435,18 @@ const RULES = [
   // ---- shopping family ---------------------------------------------------
   [
     "pp-woven-bags",
-    ({ title, mat }) =>
-      has(title, ["woven shopping", "pp shopping", "woven bag", "pp bag"]) ||
-      (has(mat, ["woven", "polypropylene"]) && has(title, ["bag", "tote"])),
+    ({ title, mat }) => {
+      // The word "woven" sits inside "non-woven", so every woven needle has
+      // to exclude the non-woven material before it can match.
+      const nonWoven =
+        has(title, ["non woven", "non-woven", "nonwoven"]) ||
+        has(mat, ["non woven", "non-woven", "nonwoven"]);
+      if (nonWoven) return false;
+      return (
+        has(title, ["pp woven", "pp shopping", "woven shopping", "woven bag", "woven tote"]) ||
+        (has(mat, ["pp woven", "polypropylene"]) && has(title, ["bag", "tote"]))
+      );
+    },
   ],
   [
     "grocery-bags",
@@ -442,7 +506,12 @@ export function classifySubcategory(product) {
   const title = norm(`${product.name} ${product.source_title ?? ""}`);
   const mat = norm((product.materials || []).join(" "));
   const style = norm(specs.style);
-  const closure = norm(specs.closure);
+  // The published field is "Closure Type". A value that lists several options
+  // is the manufacturer's menu, so it is not a fact about this product.
+  const closureValue = String(specs["closure type"] ?? "");
+  const closure = norm(
+    closureValue.includes(",") ? "" : closureValue,
+  );
 
   const context = { title, mat, style, closure };
 

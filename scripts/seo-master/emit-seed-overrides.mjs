@@ -61,6 +61,7 @@ function auxiliaryOf(row) {
 
 const lines = [];
 const retired = [];
+const mergeTargets = [];
 
 for (const row of rows) {
   const slug = String(row.current_url ?? "").replace("/products/", "");
@@ -68,6 +69,10 @@ for (const row of rows) {
 
   const published = row.action === "revise";
   if (!published) retired.push([slug, row.action, row.new_name]);
+  if (row.action === "merge" && row.merge_target) {
+    const target = String(row.merge_target).replace("/products/", "");
+    if (target) mergeTargets.push([slug, target]);
+  }
 
   const fields = [
     `name: ${literal(row.new_name)}`,
@@ -99,6 +104,15 @@ import type { ProductOverride } from "./product-overrides";
 
 export const PRODUCT_OVERRIDES: Record<string, ProductOverride> = {
 ${lines.join("\n")}
+};
+
+/**
+ * Slugs merged into another listing, mapped to the canonical slug. The
+ * product page serves a permanent redirect so an old URL keeps resolving
+ * instead of returning a not-found page.
+ */
+export const PRODUCT_MERGE_TARGETS: Record<string, string> = {
+${mergeTargets.map(([slug, target]) => `  ${literal(slug)}: ${literal(target)},`).join("\n")}
 };
 `;
 

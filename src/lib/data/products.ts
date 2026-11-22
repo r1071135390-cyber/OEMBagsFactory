@@ -80,8 +80,9 @@ function applyOverrides(rows: Product[]): Product[] {
       continue;
     }
     if (override.published === false) continue;
-    const { auxiliary_categories: auxiliary, published: _published, ...copy } =
-      override;
+    const { auxiliary_categories: auxiliary, ...copy } = override;
+    // The published flag steers this branch and is not part of the copy.
+    delete copy.published;
     out.push({
       ...row,
       ...copy,

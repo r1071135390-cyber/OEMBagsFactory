@@ -15,16 +15,17 @@ import { pathToFileURL } from "node:url";
 
 import { HANDWRITTEN } from "./handwritten.mjs";
 import { classifySubcategory, materialPhrase } from "./classify.mjs";
+import { buildTokenStats } from "./vocabulary.mjs";
 import {
   APPLICATION_LABELS,
-  SUB_SINGULAR,
   articleFor,
   buildDescription,
   buildName,
   buildSeo,
   customizationFacts,
   filterStructure,
-  parseSpecs,
+  namePhrases,
+  rankPhrases,
   structureFacts,
 } from "./content.mjs";
 
@@ -126,7 +127,6 @@ for (const product of handwritten) {
   const main = sub ? subToMain.get(sub) : null;
   const name = assignment.name;
 
-  const specs = parseSpecs(product.description);
   const material = product.materials?.[0] ?? materialPhrase(product.materials);
   const structure = filterStructure(structureFacts(product), name);
   const options = product.materials?.slice(1, 3).join(", ") ?? "";
@@ -174,12 +174,38 @@ for (const product of handwritten) {
 }
 
 // --- scraped catalogue ------------------------------------------------------
-for (const product of ali) {
+// Pass one collects the candidate phrases of every product so the rarity
+// tables can be built. A phrase that most of the products in a subcategory
+// share separates nothing, so the namer must know that before it names
+// anything.
+const aliClassified = ali.map((product) => {
   const { sub, matched } = classifySubcategory(product);
+  const phrases = namePhrases(product, sub);
+  return { product, sub, matched, phrases };
+});
+const phraseStats = buildTokenStats(
+  aliClassified.map(({ sub, phrases }) => ({ sub, phrases })),
+);
+
+// The facts that survive the rarity pass, per product. Two rows whose
+// surviving facts match are one product listed twice.
+const phraseSets = new Map();
+for (const { product, sub, phrases } of aliClassified) {
+  phraseSets.set(
+    product.id,
+    new Set(
+      rankPhrases(phrases, sub, phraseStats).map((entry) =>
+        entry.phrase.toLowerCase(),
+      ),
+    ),
+  );
+}
+
+for (const { product, sub, matched } of aliClassified) {
   const main = subToMain.get(sub);
   matchStats.set(matched, (matchStats.get(matched) ?? 0) + 1);
 
-  const name = buildName(product, sub, usedNames);
+  const name = buildName(product, sub, usedNames, phraseStats);
   const seo = buildSeo(
     product,
     name,
@@ -223,6 +249,59 @@ for (const product of ali) {
   });
 }
 
+// --- exhausted names become sibling merges -----------------------------------
+/**
+ * A product whose every candidate name is already taken by a sibling of the
+ * same subcategory states nothing the sibling does not state. When such a
+ * sibling also carries every distinguishing fact this product carries, the
+ * two rows are one product listed twice under different marketing words —
+ * the optimisation brief calls for exactly this to be merged, not for the
+ * second listing to receive a catalogue model number.
+ */
+const MODEL_NAME = / Model \d+$/;
+const setContains = (superset, subset) => {
+  for (const key of subset) if (!superset.has(key)) return false;
+  return true;
+};
+const factMerged = new Set();
+for (const row of rows) {
+  if (row.source !== "ali" || !MODEL_NAME.test(row.new_name)) continue;
+
+  const own = phraseSets.get(row.product_id) ?? new Set();
+  const canonical = rows
+    .filter(
+      (other) =>
+        other !== row &&
+        other.source === "ali" &&
+        other.sub_slug === row.sub_slug &&
+        !MODEL_NAME.test(other.new_name) &&
+        setContains(phraseSets.get(other.product_id) ?? new Set(), own),
+    )
+    .sort((a, b) => {
+      const aSet = phraseSets.get(a.product_id) ?? new Set();
+      const bSet = phraseSets.get(b.product_id) ?? new Set();
+      // The closest sibling wins: the same fact set first, then the smallest
+      // superset, then the earliest listing.
+      return (
+        (aSet.size === own.size ? 0 : 1) - (bSet.size === own.size ? 0 : 1) ||
+        aSet.size - bSet.size ||
+        (a.sort_order ?? 0) - (b.sort_order ?? 0)
+      );
+    })[0];
+
+  if (canonical) {
+    row.new_name = canonical.new_name;
+    row.seo_title = canonical.seo_title;
+    row.meta_description = canonical.meta_description;
+    row.h1 = canonical.h1;
+    row.description = canonical.description;
+    row.action = "merge";
+    row.merge_target = canonical.current_url;
+    row.merge_target_name = canonical.new_name;
+    factMerged.add(row.current_url);
+  }
+}
+
 // --- duplicate detection ----------------------------------------------------
 /**
  * Two products are treated as duplicates when they sit in the same
@@ -252,6 +331,9 @@ function titleKey(row) {
 }
 const seen = new Map();
 for (const row of [...rows].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))) {
+  // A row already merged on facts is resolved; it neither merges again nor
+  // becomes the canonical of another listing.
+  if (factMerged.has(row.current_url)) continue;
   const key = `${signature(row)}::${titleKey(row)}`;
   if (!key || key.endsWith("::")) continue;
   if (seen.has(key)) {
@@ -373,6 +455,9 @@ const qa = {
 };
 const nameSeen = new Map();
 for (const row of rows) {
+  // A merged row deliberately carries the name of the listing it merges
+  // into, so shared names are only a defect between published products.
+  if (row.action === "merge") continue;
   const key = row.new_name.toLowerCase();
   if (nameSeen.has(key)) qa.duplicateNames.push(row.new_name);
   else nameSeen.set(key, row);
