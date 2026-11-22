@@ -8,16 +8,29 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "routes": [
+    {
+      "pattern": "oembagsfactory.com/*",
+      "zone_name": "oembagsfactory.com"
+    },
+    {
+      "pattern": "www.oembagsfactory.com/*",
+      "zone_name": "oembagsfactory.com"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://oembagsfactory.com"
+  },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
       "service": "oembagsfactory"
     }
   ],
-  "r2_buckets": [
+  "kv_namespaces": [
     {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "oembagsfactory-opennext-cache"
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "fdee73ceb0e54823a2560302c38b17ac"
     }
   ],
   "images": {

@@ -1,11 +1,7 @@
-import { cacheLife } from "next/cache";
-
 /**
- * Current year, prerendered and cached so the footer can use it inside a
- * static shell without tripping the unstable-value check.
+ * Current year. Kept as a plain synchronous helper so the footer can read it
+ * without suspending the whole shell.
  */
-export async function getCurrentYear(): Promise<number> {
-  "use cache";
-  cacheLife("max");
+export function getCurrentYear(): number {
   return new Date().getFullYear();
 }

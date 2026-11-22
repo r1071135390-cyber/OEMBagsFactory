@@ -16,7 +16,22 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     ".worker-next/**",
     ".wrangler/**",
+    // Scratch Chrome profile used by the browser automation scripts:
+    ".chrome-tmp/**",
   ]),
+  {
+    // Node tooling under scripts/ is CommonJS and runs outside Next.js.
+    files: ["scripts/**/*.{js,mjs}"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+      "@next/next/no-assign-module-variable": "off",
+      // Scratch scripts log or swallow caught errors on purpose.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { caughtErrors: "none" },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

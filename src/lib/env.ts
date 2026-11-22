@@ -2,7 +2,10 @@
  * Centralised access to environment variables.
  *
  * Values are read lazily (never at module-evaluation time) so that a missing
- * `.env.local` never breaks a production build or a static prerender.
+ * env file never breaks a production build or a static prerender.
+ *
+ * Production credentials are Cloudflare Worker secrets, not `.env*` files:
+ * every `.env*` file is compiled into the deployed bundle.
  */
 
 export const siteUrl =
@@ -12,7 +15,7 @@ export function getSupabaseUrl(): string {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!url) {
     throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL is not set. Copy .env.example to .env.local and fill in the Supabase project values.",
+      "NEXT_PUBLIC_SUPABASE_URL is not set. Add it as a Worker secret (see .env.example) or in .env.development.local for local dev.",
     );
   }
   return url;
@@ -48,7 +51,7 @@ export function getStripeSecretKey(): string {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     throw new Error(
-      "STRIPE_SECRET_KEY is not set. Copy .env.example to .env.local and fill in the Stripe secret key.",
+      "STRIPE_SECRET_KEY is not set. Add it as a Worker secret (see .env.example) or in .env.development.local for local dev.",
     );
   }
   return key;

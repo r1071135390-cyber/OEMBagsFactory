@@ -170,3 +170,48 @@ body {
 .field-input::placeholder {
   color: #9aa4b2;
 }
+
+/* Print — the proforma invoice must come out of the browser identical to the
+   page the customer is looking at, so only the document itself is printed.
+   Elements that must disappear are tagged with `print-hidden` rather than
+   hidden by tag name, because the PI document has its own <header> block. */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .pi-page {
+    background: #ffffff !important;
+  }
+
+  .pi-page-grid {
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  #pi-document {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+}

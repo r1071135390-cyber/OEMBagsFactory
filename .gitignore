@@ -33,11 +33,15 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+# Public, non-secret production build values (canonical origin, etc.)
+!.env.production
 
 # opennext / cloudflare build output
 /.open-next/
 /.worker-next/
 /.wrangler/
+/.wrangler-home/
+/.deploy-out.log
 
 # vercel
 .vercel
@@ -45,3 +49,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local QA screenshots
+/.trae-shots/
+
+# scratch Chrome profile used by the browser automation scripts
+/.chrome-tmp/
+
+# image processing workspace (scratch output + file-level image backups)
+/data/

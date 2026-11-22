@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 /**
  * Cookie-free Supabase client for publicly readable data (products, site
  * settings). Because it does not touch `cookies()` it can safely be used
- * inside `"use cache"` scopes.
+ * inside cached data scopes.
  */
 export function createPublicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

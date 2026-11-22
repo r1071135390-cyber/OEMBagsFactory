@@ -6,62 +6,79 @@ export const site = {
   name: "OEM Bags Factory",
   legalName: "OEM Bags Factory Co., Ltd.",
   domain: "oembagsfactory.com",
-  tagline: "Custom bag manufacturing for brands and distributors",
+  tagline: "Ready-made bags, custom branding and wholesale sourcing",
   description:
-    "OEM bag factory producing custom totes, backpacks, duffel bags, laptop sleeves and cooler bags. Low MOQ, in-house sampling, 25–35 day lead time.",
+    "Ready-made canvas, non-woven, paper and insulated bags sourced from vetted production partners in Yiwu and Zhejiang, supplied wholesale or finished with your own logo for promotional campaigns, events, brands and retailers. Low MOQ, sampling before bulk, 25–35 day lead time.",
   email: "info@oembagsfactory.com",
   phone: "+86 138 0000 0000",
   whatsapp: "+86 138 0000 0000",
   address: "No. 88 Industrial Avenue, Xiaoshan District, Hangzhou, Zhejiang, China",
   workingHours: "Mon – Sat, 09:00 – 18:00 (GMT+8)",
-  factoryArea: "12,000 m²",
-  employees: 180,
-  monthlyCapacity: "60,000 pcs",
-  founded: 2009,
+  sourcingBase: "Yiwu and Zhejiang, China",
 } as const;
 
 export const navigation = [
   { href: "/products", label: "Products" },
+  { href: "/use-cases", label: "Markets" },
   { href: "/industries", label: "Industries" },
-  { href: "/#capabilities", label: "Capabilities" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
 export const productionStages = [
   {
-    title: "Material sourcing",
+    title: "Sourcing & material selection",
     summary:
-      "Canvas, RPET, recycled nylon, non-woven and genuine leather — sourced from audited mills and held in our own stock.",
-    points: ["RPET and GRS certified options", "Colour matching from Pantone", "Custom GSM and weave"],
+      "Cotton canvas, spun-bond non-woven, kraft and coated paper, plus food-grade film and paper — selected from vetted mills and production partners, with material options held for repeat orders.",
+    points: ["GRS and FSC certified options", "Colour matching from Pantone", "Custom GSM and weave"],
     image: "/images/stage-material.jpg",
   },
   {
-    title: "Cutting & sewing",
+    title: "Sample & pattern matching",
     summary:
-      "Automatic cutting, CNC cutting and 40+ sewing stations running in parallel, with dedicated lines per product family.",
-    points: ["Automatic platen cutter", "40 sewing stations", "In-line QC at each station"],
+      "Existing catalogue models are matched against your brief and made up as a physical sample, so the bag you approve is the bag that reaches bulk production.",
+    points: ["Reference sample within 7–10 days", "Size and colour confirmation", "Tooling for new designs"],
     image: "/images/hero-factory.jpg",
   },
   {
     title: "Branding",
     summary:
-      "Screen printing, embroidery, heat transfer, woven labels, rubber patches and sublimation — all under one roof.",
+      "Screen printing, embroidery, heat transfer, woven labels, rubber patches and sublimation — applied at specialist decoration partners to Pantone-matched standards.",
     points: ["Up to 8 spot colours", "3D puff and appliqué", "Pantone colour matched"],
     image: "/images/capability-printing.jpg",
   },
   {
     title: "Assembly & packing",
     summary:
-      "Final assembly, folding, poly-bagging, carton packing and container loading handled by our export packing team.",
+      "Final assembly, folding, poly-bagging, carton packing and container loading coordinated with our export packing team.",
     points: ["Retail-ready or bulk packing", "Barcode and label service", "Container loading supervision"],
     image: "/images/stage-packing.jpg",
   },
 ] as const;
 
+export const equipment = [
+  { item: "Partner cutting capacity (automatic platen)", count: "6 lines" },
+  { item: "Partner cutting capacity (CNC)", count: "3 lines" },
+  { item: "Partner sewing capacity", count: "40+ stations" },
+  { item: "Partner screen printing (8 colour)", count: "4 lines" },
+  { item: "Partner embroidery", count: "6 machines" },
+  { item: "Partner heat transfer presses", count: "8 presses" },
+  { item: "Partner ultrasonic welding & hot press", count: "5 lines" },
+  { item: "Pattern-making & sampling tables", count: "12" },
+] as const;
+
+export const certifications = [
+  "ISO 9001 audited partners available on request",
+  "BSCI social compliance audit on request",
+  "GRS recycled material certification",
+  "REACH & California Prop 65 compliant",
+  "SEDEX / SMETA 4-pillar verification on request",
+] as const;
+
 export const industries = [
   {
     title: "Fashion & apparel",
+    slug: "fashion-brands",
     summary:
       "Collection bags for clothing brands — canvas totes, garment carriers and shopping bags that match your seasonal drops.",
     points: ["Colour-matched across seasons", "Hang tags and size labelling", "Low MOQ for capsule runs"],
@@ -69,6 +86,7 @@ export const industries = [
   },
   {
     title: "E-commerce & retail",
+    slug: "retail-ecommerce",
     summary:
       "Fulfilment-ready bags for online stores and retail chains, packed and barcoded so they go straight to your warehouse.",
     points: ["Retail-ready packaging", "Barcode and labelling service", "Mixed SKUs in one container"],
@@ -76,6 +94,7 @@ export const industries = [
   },
   {
     title: "Promotional & corporate gifts",
+    slug: "advertising-agencies",
     summary:
       "Branded merchandise programmes for gift suppliers and corporate buyers, from a single promo run to seasonal campaigns.",
     points: ["Embroidery and woven labels", "Multi-colour campaigns", "Short sampling turnaround"],
@@ -83,6 +102,7 @@ export const industries = [
   },
   {
     title: "Outdoor & travel",
+    slug: "travel-hospitality",
     summary:
       "Roll-top backpacks, duffels and cooler bags built for outdoor and travel brands, in recycled and weather-resistant fabrics.",
     points: ["RPET and recycled nylon", "Water-resistant finishes", "Reinforced stress points"],
@@ -133,7 +153,7 @@ export const faqs = [
   {
     question: "What is your minimum order quantity?",
     answer:
-      "MOQ starts at 100 pieces for simple tote styles, 200–300 pieces for backpacks and structured bags, and 500 pieces for printed felt sleeves. We can mix colours within one order to hit the MOQ.",
+      "MOQ starts at 100 pieces for canvas bags and standard catalogue models, 500 pieces for printed non-woven and paper bag styles, and 3000 pieces for food-grade film pouches. We can mix colours within one order to hit the MOQ.",
   },
   {
     question: "How long does production take?",
@@ -143,7 +163,7 @@ export const faqs = [
   {
     question: "Can you produce to my own design?",
     answer:
-      "Yes. We work from your tech pack, reference images or even a sample bag. Our pattern-making team converts the design into a production-ready pattern.",
+      "Yes. We work from your tech pack, reference images or even a sample bag, and put the design into development with our production partners.",
   },
   {
     question: "Do you offer custom packaging?",

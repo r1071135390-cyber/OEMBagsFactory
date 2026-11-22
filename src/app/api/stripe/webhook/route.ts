@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { getStripe, getStripeWebhookSecret } from "@/lib/stripe";
+import { recordPayment } from "@/lib/data/proforma";
 
 /**
  * Stripe webhook endpoint.
@@ -43,6 +44,48 @@ export async function POST(request: Request) {
       // Deposit received for a confirmed order.
       const session = event.data.object;
       console.log("[stripe-webhook] checkout completed:", session.id);
+
+      if (session.payment_status !== "paid") break;
+
+      const piId = session.metadata?.pi_id;
+      if (!piId) {
+        console.warn(
+          "[stripe-webhook] checkout session without pi_id metadata:",
+          session.id,
+        );
+        break;
+      }
+
+      const currency = (session.currency || "usd").toLowerCase();
+      const amount = (session.amount_total ?? 0) / 100;
+
+      const pi = await recordPayment({
+        piId,
+        amount,
+        currency,
+        method: "stripe",
+        status: "paid",
+        stripeSessionId: session.id,
+        stripePaymentIntent:
+          typeof session.payment_intent === "string"
+            ? session.payment_intent
+            : null,
+      });
+
+      if (!pi) {
+        console.error(
+          "[stripe-webhook] could not record payment for pi:",
+          piId,
+        );
+        break;
+      }
+
+      console.log(
+        "[stripe-webhook] recorded payment:",
+        pi.pi_number,
+        amount,
+        currency,
+      );
       break;
     }
     case "checkout.session.expired": {
