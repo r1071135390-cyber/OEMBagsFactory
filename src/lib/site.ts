@@ -4,15 +4,15 @@
  */
 export const site = {
   name: "OEM Bags Factory",
-  legalName: "OEM Bags Factory Co., Ltd.",
+  legalName: "Yiwu Home Dome Commodity Manufacturing Co., Ltd.",
   domain: "oembagsfactory.com",
   tagline: "Ready-made bags, custom branding and wholesale sourcing",
   description:
     "Ready-made canvas, non-woven, paper and insulated bags sourced from vetted production partners in Yiwu and Zhejiang, supplied wholesale or finished with your own logo for promotional campaigns, events, brands and retailers. Low MOQ, sampling before bulk, 25–35 day lead time.",
   email: "info@oembagsfactory.com",
-  phone: "+86 138 0000 0000",
-  whatsapp: "+86 138 0000 0000",
-  address: "No. 88 Industrial Avenue, Xiaoshan District, Hangzhou, Zhejiang, China",
+  phone: "+86 150 2459 3988",
+  whatsapp: "+86 150 2459 3988",
+  address: "Yiwu City, Zhejiang Province, China",
   workingHours: "Mon – Sat, 09:00 – 18:00 (GMT+8)",
   sourcingBase: "Yiwu and Zhejiang, China",
 } as const;

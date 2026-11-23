@@ -35,7 +35,7 @@ export async function generateMetadata({
 
   return pageMetadata({
     title: `${family.title} — wholesale and custom branded`,
-    description: `${family.description} Buy ready-made ${family.title.toLowerCase()} or order them with your own logo, material and decoration. MOQ from 100 pieces, worldwide shipping.`,
+    description: `${family.description} Buy ready-made ${family.title.toLowerCase()} or order them with your own logo, material and decoration. MOQ from 100 pieces, samples in 7–10 days, worldwide shipping.`,
     path: `/products/category/${family.slug}`,
   });
 }

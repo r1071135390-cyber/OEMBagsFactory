@@ -1,8 +1,9 @@
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { FloatingContact } from "@/components/floating-contact";
 
 /**
  * Public marketing shell. Every page inside `(site)` renders with the site
- * header and footer.
+ * header and footer, plus the floating WhatsApp / email buttons.
  */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -10,6 +11,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <FloatingContact />
     </>
   );
 }

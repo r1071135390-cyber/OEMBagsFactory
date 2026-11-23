@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllProducts } from "@/lib/data/products";
+import { curateShowcase, getAllProducts } from "@/lib/data/products";
 import { toStringArray } from "@/lib/data/seed-products";
 import {
   INDUSTRIES,
@@ -33,7 +33,7 @@ export async function generateMetadata({
   const useCase = useCaseBySlug[slug];
   if (!useCase) return { title: "Market not found" };
 
-  const title = `${useCase.title} bags — custom branding & wholesale supply`;
+  const title = `Custom bags for ${useCase.title.toLowerCase()} — wholesale supplier`;
   const description = landingDescription({
     title: useCase.title,
     moq: useCase.typicalTerms.moq,
@@ -45,15 +45,7 @@ export async function generateMetadata({
     description,
     path: `/use-cases/${useCase.slug}`,
     image: useCase.image,
-    ogTitle: `${useCase.title} | OEM Bags Factory`,
-    keywords: [
-      `${useCase.title} bag supplier`,
-      `custom ${useCase.title.toLowerCase()} bags`,
-      `wholesale ${useCase.title.toLowerCase()} bags`,
-      "bag sourcing China",
-      "custom bag supplier",
-      ...useCase.searchTerms,
-    ],
+    ogTitle: `Custom bags for ${useCase.title.toLowerCase()} | OEM Bags Factory`,
   });
 }
 
@@ -80,6 +72,9 @@ async function UseCaseDetail({
   const products = rows.filter((product) =>
     toStringArray(product.use_cases).includes(useCase.slug),
   );
+  // The grid shows a curated cross-section of the market's catalogue; the
+  // full set stays reachable through the catalogue filter link below it.
+  const showcase = curateShowcase(products, 16);
 
   const countFor = (target: string) =>
     rows.filter((product) =>
@@ -129,7 +124,7 @@ async function UseCaseDetail({
       <JsonLd
         data={itemList(
           `Bags for the ${useCase.title.toLowerCase()} market`,
-          products.map((product) => ({
+          showcase.map((product) => ({
             name: product.name,
             path: `/products/${product.slug}`,
           })),
@@ -211,10 +206,16 @@ async function UseCaseDetail({
                 the difference.
               </p>
               <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-                {products.map((product) => (
+                {showcase.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
+              <Link
+                href={`/products?use=${useCase.slug}`}
+                className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                View all {products.length} models in the catalogue →
+              </Link>
             </>
           ) : (
             <div className="mt-8 rounded-xl border border-line bg-white p-6 md:p-10">

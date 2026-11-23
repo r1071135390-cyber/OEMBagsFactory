@@ -19,7 +19,12 @@ import {
   industryLabel,
   productCategoryLabel,
 } from "@/lib/taxonomy";
-import { pageMetadata, productJsonLd } from "@/lib/seo";
+import {
+  breadcrumbList,
+  pageMetadata,
+  productJsonLd,
+  productMetaDescription,
+} from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 
@@ -35,7 +40,13 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
 
   return pageMetadata({
     title: product.name,
-    description: product.summary,
+    description: productMetaDescription({
+      name: product.name,
+      summary: product.summary,
+      moq: product.moq,
+      leadTimeDays: product.lead_time_days,
+      customizations: product.customizations,
+    }),
     path: `/products/${product.slug}`,
     image: product.image_url,
   });
@@ -100,6 +111,21 @@ async function ProductDetail({
   return (
     <>
       <JsonLd
+        data={breadcrumbList([
+          { name: "Home", path: "/" },
+          { name: "Products", path: "/products" },
+          ...(mainCategory
+            ? [
+                {
+                  name: mainCategoryName,
+                  path: `/products/category/${mainCategory}`,
+                },
+              ]
+            : []),
+          { name: product.name, path: `/products/${product.slug}` },
+        ])}
+      />
+      <JsonLd
         data={productJsonLd({
           name: product.name,
           slug: product.slug,
@@ -112,6 +138,8 @@ async function ProductDetail({
           leadTimeDays: product.lead_time_days,
           unitPrice: product.unit_price,
           currency: product.currency,
+          material: materials[0],
+          sku: product.slug,
         })}
       />
       {/* Gallery comes first, then the descriptive content */}

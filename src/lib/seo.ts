@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/env";
 import { site } from "@/lib/site";
+import { brandingMethodsOf } from "@/lib/taxonomy";
+import { toStringArray } from "@/lib/data/seed-products";
+import type { Json } from "@/types/database";
 
 /**
  * Structured-data helpers for the public marketing pages.
@@ -40,18 +43,16 @@ export function pageMetadata(options: {
   path: string;
   /** Absolute path of the share image. Defaults to the homepage banner. */
   image?: string;
-  keywords?: string[];
   /** Social card title. Defaults to the page title plus the brand name. */
   ogTitle?: string;
 }): Metadata {
-  const { title, description, path, image = ogImage, keywords, ogTitle } = options;
+  const { title, description, path, image = ogImage, ogTitle } = options;
   const socialTitle =
     ogTitle ?? (title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`);
 
   return {
     ...(title ? { title } : {}),
     description,
-    ...(keywords ? { keywords } : {}),
     alternates: { canonical: path },
     openGraph: {
       type: "website",
@@ -142,13 +143,14 @@ export function collectionPage(
 }
 
 /**
- * Meta description for the market / industry landing pages.
+ * Meta description for the market landing pages.
  *
  * These pages target a narrow keyword, so the description leads with that
  * keyword and follows with the two facts a buyer filters on — MOQ and lead
- * time — instead of repeating the on-page lead paragraph. Titles such as
- * "Reusable & eco shopping bags" already end in the word "bags", so it is
- * dropped before the phrase is reused.
+ * time — instead of repeating the on-page lead paragraph. The bag word is
+ * kept in the phrase "bags for …", so a market such as "Fashion & retail
+ * bags" reads as "bags for fashion & retail" and a market such as "Food
+ * delivery & food service" reads as "bags for food delivery & food service".
  */
 export function landingDescription(options: {
   title: string;
@@ -156,7 +158,64 @@ export function landingDescription(options: {
   leadTime: string;
 }): string {
   const title = options.title.replace(/\s+bags$/i, "").toLowerCase();
-  return `Ready-made and custom-branded ${title} sourced in China. MOQ ${options.moq}, ${options.leadTime} lead time, private label with your own logo.`;
+  return `Ready-made and custom-branded bags for ${title}, sourced in Yiwu, China. MOQ ${options.moq}, ${options.leadTime} lead time, private label with your own logo.`;
+}
+
+/**
+ * Meta description for the client-industry landing pages.
+ *
+ * Industries are buyer groups rather than bag types, so "custom-branded
+ * {industry} sourced in China" would read as nonsense ("custom-branded
+ * advertising agencies"). The sentence puts the bags first and the industry
+ * second: "Branded bags for advertising agencies and promotional campaigns".
+ */
+export function industryDescription(options: {
+  title: string;
+  moq: string;
+  leadTime: string;
+}): string {
+  const title = options.title.toLowerCase();
+  return `Ready-made and custom-branded bags for ${title}, sourced in Yiwu, China. MOQ from ${options.moq}, ${options.leadTime} lead time, artwork support and 7–10 day samples. Request a quote.`;
+}
+
+/**
+ * The first sentence of a product summary, without its trailing space.
+ */
+function firstSentence(text: string): string {
+  const match = String(text ?? "").match(/^[^.!?]+[.!?]/);
+  const sentence = (match ? match[0] : String(text ?? "")).trim();
+  // A summary that opens with the product name reads fine as-is; one that
+  // opens mid-thought is left to the caller's fallback.
+  return sentence;
+}
+
+/**
+ * Meta description for a product page, built from the product's own facts:
+ * the summary states the material and structure, then the shelf numbers a
+ * wholesale buyer filters on — MOQ, lead time and the branding methods this
+ * product supports. Every value comes from the product record; nothing is
+ * invented per page, yet each page ends up with a unique description.
+ */
+export function productMetaDescription(product: {
+  name?: string;
+  summary: string;
+  moq: number;
+  leadTimeDays: number;
+  customizations: Json;
+}): string {
+  const lead = firstSentence(product.summary);
+  const methods = brandingMethodsOf(toStringArray(product.customizations))
+    .slice(0, 3)
+    .join(", ");
+
+  const parts = [lead || product.name || ""];
+  if (product.moq > 0) parts.push(`MOQ ${product.moq} pcs`);
+  if (product.leadTimeDays > 0) {
+    parts.push(`${product.leadTimeDays}-day lead time`);
+  }
+  if (methods) parts.push(`Custom ${methods} available`);
+
+  return `${parts.join(". ").replace(/\.$/, "")}. Get a quote in 24 hours.`;
 }
 
 export function productJsonLd(product: {
@@ -171,6 +230,8 @@ export function productJsonLd(product: {
   leadTimeDays: number;
   unitPrice: number | null;
   currency: string;
+  material?: string;
+  sku?: string;
 }): Record<string, unknown> {
   const offer: Record<string, unknown> = {
     "@type": "Offer",
@@ -205,6 +266,8 @@ export function productJsonLd(product: {
       : product.category,
     url: absoluteUrl(`/products/${product.slug}`),
     brand: { "@type": "Brand", name: site.name },
+    ...(product.sku ? { sku: product.sku } : {}),
+    ...(product.material ? { material: product.material } : {}),
     offers: offer,
   };
 }
@@ -213,8 +276,8 @@ export function organization(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: site.legalName,
-    alternateName: site.name,
+    name: site.name,
+    legalName: site.legalName,
     url: siteUrl,
     email: site.email,
     telephone: site.phone,

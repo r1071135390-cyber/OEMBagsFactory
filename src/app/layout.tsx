@@ -20,16 +20,6 @@ export const metadata: Metadata = {
     shortcut: "/Icon.png",
     apple: "/Icon.png",
   },
-  keywords: [
-    "wholesale bag supplier",
-    "custom logo bags",
-    "custom canvas bags",
-    "non-woven bag supplier",
-    "custom paper bags",
-    "ready-made bags wholesale",
-    "private label packaging",
-    "bag sourcing China",
-  ],
   openGraph: {
     type: "website",
     siteName: site.name,

@@ -16,13 +16,6 @@ export const metadata = pageMetadata({
   description:
     "The 17 bag markets we supply — promotional, events, private label, retail, food delivery, beauty, travel and more — plus the 5 business models and 5 procurement models behind every order.",
   path: "/use-cases",
-  keywords: [
-    "bag markets",
-    "bag suppliers by market",
-    "wholesale bag supplier China",
-    "bag sourcing partner",
-    "custom bag supplier",
-  ],
 });
 
 export default async function UseCasesPage() {

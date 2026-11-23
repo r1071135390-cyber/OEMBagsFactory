@@ -15,34 +15,34 @@ import { ProductCard } from "@/components/product-card";
  * shots with marketplace text or watermarks were left out.
  */
 const HERO_TILE_TOP = [
-  { src: "/images/ali-canvas-tote-premium.jpg" },
-  { src: "/images/ali-backpack-expandable-air.jpg" },
-  { src: "/images/ali-mesh-beach-bag-rose.jpg" },
-  { src: "/images/ali-duffel-travel-expandable.jpg" },
-  { src: "/images/ali-cooler-picnic-large-v2.jpg" },
-  { src: "/images/ali-cooler-pizza-delivery.jpg" },
-  { src: "/images/ali-laptop-puffer-macbook.jpg" },
-  { src: "/images/ali-nonwoven-laminated.jpg" },
-  { src: "/images/ali-mesh-beach-bag-royal-blue.jpg" },
-  { src: "/images/ali-food-window-kraft.jpg" },
+  { src: "/images/ali-canvas-tote-premium.jpg", alt: "Premium cotton canvas tote bag" },
+  { src: "/images/ali-backpack-expandable-air.jpg", alt: "Expandable airline backpack" },
+  { src: "/images/ali-mesh-beach-bag-rose.jpg", alt: "Rose mesh beach tote bag" },
+  { src: "/images/ali-duffel-travel-expandable.jpg", alt: "Expandable travel duffel bag" },
+  { src: "/images/ali-cooler-picnic-large-v2.jpg", alt: "Large insulated cooler picnic bag" },
+  { src: "/images/ali-cooler-pizza-delivery.jpg", alt: "Insulated pizza delivery bag" },
+  { src: "/images/ali-laptop-puffer-macbook.jpg", alt: "Puffer laptop sleeve for MacBook" },
+  { src: "/images/ali-nonwoven-laminated.jpg", alt: "Laminated non-woven shopping bag" },
+  { src: "/images/ali-mesh-beach-bag-royal-blue.jpg", alt: "Royal blue mesh beach bag" },
+  { src: "/images/ali-food-window-kraft.jpg", alt: "Kraft paper food pouch with window" },
 ];
 
 const HERO_TILE_BOTTOM = [
-  { src: "/images/ali-laptop-tote-15-6.jpg" },
-  { src: "/images/product-travel-duffel.jpg" },
-  { src: "/images/ali-paper-black-card.jpg" },
-  { src: "/images/product-canvas-tote.jpg" },
-  { src: "/images/ali-paper-solid-colour.jpg" },
-  { src: "/images/ali-backpack-hiking-lightweight.jpg" },
-  { src: "/images/ali-duffel-gym-foldable.jpg" },
-  { src: "/images/ali-mesh-beach-bag-yellow.jpg" },
-  { src: "/images/ali-food-matte-snack.jpg" },
-  { src: "/images/ali-nonwoven-drawstring.jpg" },
+  { src: "/images/ali-laptop-tote-15-6.jpg", alt: "15.6 inch laptop tote bag" },
+  { src: "/images/product-travel-duffel.jpg", alt: "Travel duffel bag" },
+  { src: "/images/ali-paper-black-card.jpg", alt: "Black kraft paper shopping bag" },
+  { src: "/images/product-canvas-tote.jpg", alt: "Custom canvas tote bag" },
+  { src: "/images/ali-paper-solid-colour.jpg", alt: "Solid colour paper gift bag" },
+  { src: "/images/ali-backpack-hiking-lightweight.jpg", alt: "Lightweight hiking backpack" },
+  { src: "/images/ali-duffel-gym-foldable.jpg", alt: "Foldable gym duffel bag" },
+  { src: "/images/ali-mesh-beach-bag-yellow.jpg", alt: "Yellow mesh beach bag" },
+  { src: "/images/ali-food-matte-snack.jpg", alt: "Matte snack food pouch" },
+  { src: "/images/ali-nonwoven-drawstring.jpg", alt: "Non-woven drawstring backpack" },
 ];
 
 const HERO_LARGE = [
-  { src: "/images/ali-canvas-tote-shopping.jpg", side: "left" },
-  { src: "/images/ali-backpack-travel-waterproof.jpg", side: "right" },
+  { src: "/images/ali-canvas-tote-shopping.jpg", side: "left", alt: "Canvas shopping tote with printed logo" },
+  { src: "/images/ali-backpack-travel-waterproof.jpg", side: "right", alt: "Waterproof travel backpack" },
 ] as const;
 
 const stats = (catalogueSize: number) => [
@@ -71,7 +71,9 @@ const turnaround = [
 ];
 
 export const metadata = pageMetadata({
-  description: site.description,
+  title: "Custom Bag Supplier & Wholesale Sourcing",
+  description:
+    "Canvas, non-woven, paper and insulated bags sourced in Yiwu, China. MOQ from 100 pcs, samples in 7–10 days, custom logo by print or embroidery. Get a quote.",
   path: "/",
 });
 
@@ -126,12 +128,12 @@ export default async function HomePage() {
         {/* Desktop tiles — 10 top, 10 bottom */}
         <div aria-hidden className="absolute inset-x-0 top-0 hidden grid-cols-10 gap-2 p-2 md:grid">
           {HERO_TILE_TOP.map((image) => (
-            <HeroTile key={image.src} src={image.src} />
+            <HeroTile key={image.src} src={image.src} alt={image.alt} />
           ))}
         </div>
         <div aria-hidden className="absolute inset-x-0 bottom-0 hidden grid-cols-10 gap-2 p-2 md:grid">
           {HERO_TILE_BOTTOM.map((image) => (
-            <HeroTile key={image.src} src={image.src} />
+            <HeroTile key={image.src} src={image.src} alt={image.alt} />
           ))}
         </div>
 
@@ -148,7 +150,7 @@ export default async function HomePage() {
           >
             <Image
               src={image.src}
-              alt=""
+              alt={image.alt}
               fill
               sizes="(min-width: 768px) 13vw"
               // White-background product photo on the light banner: multiply
@@ -162,12 +164,12 @@ export default async function HomePage() {
         {/* Mobile tiles — 4 top, 4 bottom */}
         <div aria-hidden className="absolute inset-x-0 top-0 grid grid-cols-4 gap-2 p-3 md:hidden">
           {HERO_TILE_TOP.slice(0, 4).map((image) => (
-            <HeroTile key={image.src} src={image.src} mobile />
+            <HeroTile key={image.src} src={image.src} alt={image.alt} mobile />
           ))}
         </div>
         <div aria-hidden className="absolute inset-x-0 bottom-0 grid grid-cols-4 gap-2 p-3 md:hidden">
           {HERO_TILE_BOTTOM.slice(0, 4).map((image) => (
-            <HeroTile key={image.src} src={image.src} mobile />
+            <HeroTile key={image.src} src={image.src} alt={image.alt} mobile />
           ))}
         </div>
 
@@ -359,12 +361,20 @@ export default async function HomePage() {
 }
 
 /** One white product tile of the hero collage. */
-function HeroTile({ src, mobile = false }: { src: string; mobile?: boolean }) {
+function HeroTile({
+  src,
+  alt,
+  mobile = false,
+}: {
+  src: string;
+  alt: string;
+  mobile?: boolean;
+}) {
   return (
     <div className="relative aspect-square overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-line/60">
       <Image
         src={src}
-        alt=""
+        alt={alt}
         fill
         sizes={mobile ? "25vw" : "(min-width: 768px) 10vw"}
         className="object-contain p-1.5 md:p-2"

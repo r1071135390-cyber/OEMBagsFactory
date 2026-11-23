@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllProducts } from "@/lib/data/products";
+import { curateShowcase, getAllProducts } from "@/lib/data/products";
 import { toStringArray } from "@/lib/data/seed-products";
 import {
   INDUSTRIES,
@@ -11,8 +11,8 @@ import {
 import {
   breadcrumbList,
   faqPage,
+  industryDescription,
   itemList,
-  landingDescription,
   pageMetadata,
 } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
@@ -31,8 +31,8 @@ export async function generateMetadata({
   const industry = industryBySlug[slug];
   if (!industry) return { title: "Industry not found" };
 
-  const title = `${industry.title} bags — custom branding & wholesale supply`;
-  const description = landingDescription({
+  const title = `Custom bags for ${industry.title.toLowerCase()} — wholesale supplier`;
+  const description = industryDescription({
     title: industry.title,
     moq: industry.typicalTerms.moq,
     leadTime: industry.typicalTerms.leadTime,
@@ -42,15 +42,7 @@ export async function generateMetadata({
     title,
     description,
     path: `/industries/${industry.slug}`,
-    ogTitle: `${industry.title} bags | OEM Bags Factory`,
-    keywords: [
-      `${industry.title} bag supplier`,
-      `custom ${industry.title.toLowerCase()} bags`,
-      `wholesale ${industry.title.toLowerCase()} bags`,
-      "bag sourcing China",
-      "custom bag supplier",
-      ...industry.searchTerms,
-    ],
+    ogTitle: `Custom bags for ${industry.title.toLowerCase()} | OEM Bags Factory`,
   });
 }
 
@@ -77,6 +69,9 @@ async function IndustryDetail({
   const products = rows.filter((product) =>
     toStringArray(product.industries).includes(industry.slug),
   );
+  // The grid shows a curated cross-section of the industry's catalogue; the
+  // full set stays reachable through the catalogue filter link below it.
+  const showcase = curateShowcase(products, 16);
 
   const countFor = (target: string) =>
     rows.filter((product) =>
@@ -114,7 +109,7 @@ async function IndustryDetail({
       <JsonLd
         data={itemList(
           `Bags for the ${industry.title.toLowerCase()} industry`,
-          products.map((product) => ({
+          showcase.map((product) => ({
             name: product.name,
             path: `/products/${product.slug}`,
           })),
@@ -191,7 +186,7 @@ async function IndustryDetail({
                 quote the difference.
               </p>
               <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-                {products.map((product) => (
+                {showcase.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
@@ -199,7 +194,8 @@ async function IndustryDetail({
                 href={`/products?industry=${industry.slug}`}
                 className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-brand-dark"
               >
-                Filter the whole catalogue by this industry →
+                View all {products.length} {industry.title.toLowerCase()} models
+                in the catalogue →
               </Link>
             </>
           ) : (

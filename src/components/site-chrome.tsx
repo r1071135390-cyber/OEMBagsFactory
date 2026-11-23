@@ -171,6 +171,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/faq" className="hover:text-brand">
+                  FAQ
+                </Link>
+              </li>
+              <li>
                 <Link href="/inquiry" className="hover:text-brand">
                   Request a quote
                 </Link>

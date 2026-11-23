@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/industries", priority: 0.9, changeFrequency: "monthly" },
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
     { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
     { path: "/inquiry", priority: 0.8, changeFrequency: "monthly" },
   ];
 
@@ -65,9 +66,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const products = await getAllProducts();
   for (const product of products) {
+    // Product pages report their own last-modified date from the record;
+    // falling back to the build date only when the row has no timestamp.
+    const productDate = product.created_at ? new Date(product.created_at) : now;
     routes.push({
       url: absoluteUrl(`/products/${product.slug}`),
-      lastModified: now,
+      lastModified: Number.isNaN(productDate.valueOf()) ? now : productDate,
       changeFrequency: "weekly",
       priority: 0.6,
     });

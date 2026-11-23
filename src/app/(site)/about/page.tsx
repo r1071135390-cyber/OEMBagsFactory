@@ -116,8 +116,8 @@ export default function AboutPage() {
                 {site.address}
               </p>
               <p className="mt-2 text-sm text-muted">
-                90 minutes from Shanghai Pudong airport, 25 minutes from
-                Hangzhou Xiaoshan airport.
+                Around 1.5 hours from Hangzhou Xiaoshan International Airport,
+                with Yiwu airport nearby for domestic connections.
               </p>
             </div>
           </div>

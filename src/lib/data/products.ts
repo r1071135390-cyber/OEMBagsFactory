@@ -308,6 +308,46 @@ export async function getProducts(query: ProductQuery = {}): Promise<Product[]> 
 }
 
 /**
+ * A balanced selection of up to `limit` products, spread across bag types.
+ *
+ * Landing pages (markets, industries) used to render every matching model —
+ * several hundred ProductCards and a matching ItemList — which pushed those
+ * pages past 3 MB and made the crawler time out. The showcase keeps the
+ * shelf readable and the page light; a "view the whole catalogue" link hands
+ * the long tail back to the filtered catalogue page.
+ */
+export function curateShowcase(products: Product[], limit = 16): Product[] {
+  if (products.length <= limit) return products;
+
+  const byType = new Map<string, Product[]>();
+  for (const product of products) {
+    const key = product.subcategory || product.main_category || "other";
+    const bucket = byType.get(key);
+    if (bucket) bucket.push(product);
+    else byType.set(key, [product]);
+  }
+
+  // Largest bag types first so the mix mirrors what the market actually buys.
+  const groups = [...byType.values()].sort((a, b) => b.length - a.length);
+  const picked: Product[] = [];
+  let round = 0;
+  while (picked.length < limit) {
+    let added = false;
+    for (const group of groups) {
+      if (picked.length >= limit) break;
+      const next = group[round];
+      if (next) {
+        picked.push(next);
+        added = true;
+      }
+    }
+    if (!added) break;
+    round += 1;
+  }
+  return picked;
+}
+
+/**
  * Single product by slug.
  */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
