@@ -44,6 +44,132 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "custom-cosmetic-toiletry-bags-oem-guide",
+    title: "Custom cosmetic and toiletry bags: an OEM guide for beauty and travel brands",
+    metaTitle: "Custom Cosmetic & Toiletry Bags: OEM Manufacturing Guide",
+    metaDescription:
+      "How to order custom cosmetic bags and toiletry bags: fabrics and linings, wet/dry construction, MOQ from 100 pcs, branding for small panels, 7–10 day sampling and 25–35 day production.",
+    excerpt:
+      "Fabrics, linings, construction details, MOQ and branding options for custom cosmetic and toiletry bags — the decisions behind beauty gift-with-purchase sets, hotel amenities and travel retail programmes.",
+    publishedAt: "2026-12-08",
+    updatedAt: "2026-12-08",
+    category: "Buying guides",
+    readingMinutes: 6,
+    image: "/images/ali-pouch-wetdry-toiletry.jpg",
+    imageAlt:
+      "Custom toiletry pouch with wet and dry separated compartments for beauty and travel programmes",
+    blocks: [
+      {
+        type: "p",
+        text: "Cosmetic and toiletry bags earn their place in a brand line differently from any other bag format. A tote competes on price per impression; a makeup pouch competes on how it feels on a hotel counter and whether the lining survives a leaked bottle. Beauty buyers, hotel procurement teams and travel retail brands all ask the same five questions — material, lining, construction, MOQ and how a logo prints on a panel this small. This guide answers them in the order a factory does, for [custom cosmetic and toiletry bags](/products/category/cosmetic-toiletry-bags).",
+      },
+      { type: "h2", text: "Where these bags are used — and what that demands" },
+      {
+        type: "ul",
+        items: [
+          "Beauty gift-with-purchase — a pouch that carries a brand's finish quality at a giveaway price; fine detail and colour accuracy matter more than volume.",
+          "Hotel amenity kits — compact, wipe-clean, often with a clear PVC window for contents; ordered in mixed sizes within one programme.",
+          "Travel retail and accessories ranges — dopp kits and hanging wash bags sold as products, so construction and hardware have to justify a retail price tag.",
+          "Salon and professional kits — brush organisers and tool cases with compartments sized to the instruments they hold.",
+        ],
+      },
+      {
+        type: "table",
+        head: ["Material", "Best for", "Notes"],
+        rows: [
+          [
+            "Nylon / microfibre",
+            "GWP sets and travel wash bags",
+            "Light, takes water-resistant coating, heat transfer prints cleanly",
+          ],
+          [
+            "Quilted cotton",
+            "Premium retail and boutique programmes",
+            "Structured feel, embroidery-friendly, higher perceived value",
+          ],
+          [
+            "TPU / PEVA lined panels",
+            "Dopp kits and wet/dry styles",
+            "Wipe-clean interiors that contain leaks; the lining is the product",
+          ],
+          [
+            "Clear PVC",
+            "Hotel amenity and security-friendly kits",
+            "Contents visible, welded or sewn seams, pairs with a brand zip pull",
+          ],
+        ],
+      },
+      {
+        type: "image",
+        src: "/images/ali-pouch-wetdry-toiletry.jpg",
+        alt: "Toiletry pouch with wet and dry separated compartments produced for a custom OEM order",
+        caption:
+          "A wet/dry toiletry pouch — the construction buyers mean when they ask for a wash bag that separates damp kit from dry.",
+      },
+      { type: "h2", text: "Construction details that separate good from cheap" },
+      {
+        type: "ul",
+        items: [
+          "Wet/dry separation — a lined compartment that holds a damp swimsuit or a leaked bottle away from everything else; the single most-requested feature on travel wash bags.",
+          "Water-resistant linings — PEVA or TPU panels on the interior, wipe-clean and seam-sealed on wet styles; a lining that beads water is what makes a dopp kit feel professional.",
+          "Zip quality and pulls — a bag opened fifty times a trip dies at the zip; ask for smooth-running zips with branded pulls rather than the cheapest closed-end.",
+          "Base structure — flat pouches pack flat for GWP sets; gusseted and boxed bases stand on a hotel counter. Decide which presentation you are selling.",
+        ],
+      },
+      { type: "h2", text: "MOQ and order structure" },
+      {
+        type: "p",
+        text: "MOQ starts at 100 pieces for catalogue models, and hotel amenity and GWP programmes mix pouch sizes and colourways within one order to reach it — three hundred flat pouches and one hundred dopp kits count as one line. The cost drivers are the same six behind [custom canvas totes](/blog/custom-canvas-tote-bags-with-logo-guide): material, size, branding method, print colours, finishing extras and quantity. Send those six with the brief and the indicative price comes back within one working day.",
+      },
+      { type: "h2", text: "Branding on a small panel" },
+      {
+        type: "p",
+        text: "A cosmetic pouch gives you less print area than any other format in the catalogue, so the method decides whether a detailed logo reads or smudges. Heat transfer handles fine multi-colour detail on nylon and microfibre panels. Embroidery suits quilted cotton builds and reads premium up close. Woven labels on the seam and branded zipper pulls carry the identity on designs that stay deliberately quiet — the standard treatment on hotel amenity kits.",
+      },
+      { type: "h2", text: "From brief to shipment" },
+      {
+        type: "ul",
+        items: [
+          "Day 0 — brief received; material and lining options, MOQ and indicative price within one working day.",
+          "Day 7–10 — physical sample approved: fabric, lining, compartment layout and branding placement.",
+          "Day 25–35 — bulk production after sample sign-off, with progress photos at cutting, sewing and packing.",
+          "Packing — retail-ready with insert cards and barcodes, or bulk poly-bagged for amenity distribution; shipped FOB, CIF or DDP.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Browse the [cosmetic and toiletry bag family](/products/category/cosmetic-toiletry-bags) — including [cosmetic pouches](/products?product=cosmetic-pouches), [toiletry bags](/products?product=toiletry-bags) and [travel wash bags](/products?product=travel-wash-bags) — see the [beauty and personal care programme](/use-cases/beauty-care), or send quantities, artwork and target date through the [quote form](/inquiry). The [full FAQ](/faq) covers certifications, shipping and payment terms, and the [drawstring MOQ guide](/blog/wholesale-drawstring-bags-moq-guide) covers the other end of the price spectrum.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the MOQ for custom cosmetic and toiletry bags?",
+        answer:
+          "MOQ starts at 100 pieces for catalogue models. Hotel amenity and gift-with-purchase programmes mix pouch sizes and colourways within one order to reach it.",
+      },
+      {
+        question: "Which fabrics work best for wash bags?",
+        answer:
+          "Nylon and microfibre shells with water-resistant PEVA or TPU linings are the standard for wash styles; quilted cotton suits premium retail builds; clear PVC panels suit hotel amenity kits.",
+      },
+      {
+        question: "How do you print a detailed logo on a small panel?",
+        answer:
+          "Heat transfer reproduces fine multi-colour detail on nylon and microfibre panels; embroidery suits quilted builds; woven labels and branded zipper pulls carry the brand on minimal designs.",
+      },
+      {
+        question: "Can I mix pouch sizes in one order?",
+        answer:
+          "Yes — hotel and GWP programmes routinely mix flat pouches, makeup organisers and dopp kits within one order, with each size counted towards the same MOQ.",
+      },
+      {
+        question: "How long do sampling and production take?",
+        answer:
+          "Physical samples take 7–10 days from approved artwork, including the compartment layout and branding placement. Bulk production runs 25–35 days after the pre-production sample is approved.",
+      },
+    ],
+  },
+  {
     slug: "wholesale-drawstring-bags-moq-guide",
     title: "Wholesale drawstring bags: sizes, MOQ and custom logo guide",
     metaTitle: "Wholesale Drawstring Bags: MOQ & Custom Logo Guide",

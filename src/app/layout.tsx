@@ -22,6 +22,20 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — ${site.tagline}`,
     description: site.description,
+    images: [
+      {
+        url: "/images/hero-factory.jpg",
+        width: 2560,
+        height: 1440,
+        alt: "Bag production line at an OEM Bags Factory partner mill in Yiwu",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+    images: ["/images/hero-factory.jpg"],
   },
 };
 

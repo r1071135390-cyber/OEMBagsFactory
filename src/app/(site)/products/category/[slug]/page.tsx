@@ -5,7 +5,8 @@ import {
   PRODUCT_MAIN_CATEGORIES,
   productMainCategoryBySlug,
 } from "@/lib/product-taxonomy";
-import { breadcrumbList, collectionPage, pageMetadata } from "@/lib/seo";
+import { breadcrumbList, collectionPage, faqPage, pageMetadata } from "@/lib/seo";
+import { categoryGuides } from "@/lib/category-content";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { ProductCard } from "@/components/product-card";
@@ -46,6 +47,7 @@ export default async function CategoryPage({
   const { slug } = await params;
   const family = productMainCategoryBySlug[slug];
   if (!family) notFound();
+  const guide = categoryGuides[slug];
 
   const rows = await getAllProducts();
   const products = rows.filter((product) => product.main_category === slug);
@@ -80,12 +82,49 @@ export default async function CategoryPage({
           })),
         )}
       />
+      {guide && <JsonLd data={faqPage(guide.faqs)} />}
 
       <PageHero
         eyebrow="Bag family"
         title={`${family.title} — ready-made, branded and private label`}
         lead={family.description}
       />
+
+      {/* Buying guide: intro paragraphs + capability highlights */}
+      {guide && (
+        <section className="border-b border-line bg-white">
+          <div className="container-page grid gap-10 py-10 md:py-12 lg:grid-cols-[1fr_360px]">
+            <div>
+              {guide.intro.map((paragraph) => (
+                <p
+                  key={paragraph.slice(0, 32)}
+                  className="text-sm leading-relaxed text-muted [&:not(:first-child)]:mt-4"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            <div className="rounded-xl border border-line bg-surface-alt p-6">
+              <p className="text-sm font-semibold text-ink">
+                What this family offers
+              </p>
+              <ul className="mt-4 space-y-2.5">
+                {guide.highlights.map((point) => (
+                  <li key={point} className="flex items-start gap-3 text-sm">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white"
+                    >
+                      ✓
+                    </span>
+                    <span className="text-muted">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Bag types inside the family */}
       <section className="border-b border-line bg-white">
@@ -150,6 +189,59 @@ export default async function CategoryPage({
           )}
         </div>
       </section>
+
+      {/* Related guides and markets */}
+      {guide && (
+        <section className="border-t border-line bg-white">
+          <div className="container-page py-10 md:py-12">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
+              Related guides and markets
+            </h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {guide.links.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    href={link.path}
+                    className="inline-flex items-center rounded-full border border-line bg-surface-alt px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-brand hover:text-brand"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Buyer FAQ */}
+      {guide && (
+        <section className="section bg-surface-alt">
+          <div className="container-page max-w-4xl">
+            <p className="section-eyebrow">FAQ</p>
+            <h2 className="section-title mt-3">
+              {family.title}: buyer questions
+            </h2>
+            <dl className="mt-9 space-y-3">
+              {guide.faqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-xl border border-line bg-white p-6"
+                >
+                  <dt className="text-base font-semibold text-ink">
+                    {faq.question}
+                  </dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-muted">
+                    {faq.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/inquiry" className="btn btn-primary mt-10">
+              Ask about {family.title.toLowerCase()}
+            </Link>
+          </div>
+        </section>
+      )}
     </>
   );
 }
