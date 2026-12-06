@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getProformaByToken } from "@/lib/data/proforma";
 import { getBankAccountByCurrency } from "@/lib/data/bank-accounts";
+import { geistMono } from "@/lib/fonts";
 import { PiDocument } from "@/components/pi-document";
 import { PrintButton } from "@/components/print-button";
 import { site } from "@/lib/site";
@@ -56,7 +57,7 @@ async function ProformaContent({
   const deposit = Number(pi.deposit_amount) || 0;
 
   return (
-    <div className="pi-page min-h-full bg-surface-alt">
+    <div className={`${geistMono.variable} pi-page min-h-full bg-surface-alt`}>
       <div className="print-hidden border-b border-line bg-white">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-3">

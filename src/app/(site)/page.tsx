@@ -71,9 +71,9 @@ const turnaround = [
 ];
 
 export const metadata = pageMetadata({
-  title: "Custom Bag Supplier & Wholesale Sourcing",
+  title: "Wholesale Bags & Custom Logo Bags",
   description:
-    "Canvas, non-woven, paper and insulated bags sourced in Yiwu, China. MOQ from 100 pcs, samples in 7–10 days, custom logo by print or embroidery. Get a quote.",
+    "Source ready-made wholesale bags from Yiwu, China. Custom logo printing, embroidery, quality inspection and bulk order management for businesses, retailers and promotional buyers.",
   path: "/",
 });
 
@@ -89,7 +89,7 @@ const BEST_SELLER_SLUGS = [
   "laminated-non-woven-carry-bag",
   "printed-kraft-paper-carry-bag",
   "large-insulated-cooler-picnic-bag",
-  "aluminium-foil-tea-pouch",
+  "insulated-cooler-backpack",
   "oxford-student-backpack",
   "waterproof-oxford-sports-duffel",
   "canvas-yoga-mat-carry-bag",
@@ -179,7 +179,7 @@ export default async function HomePage() {
               Bags for business, retail &amp; promotion
             </p>
             <h1 className="mt-3 text-2xl font-bold leading-[1.15] tracking-tight text-ink md:text-[1.75rem] lg:text-4xl xl:text-5xl">
-              Ready-made bags, custom logo solutions &amp; wholesale sourcing
+              Wholesale bags and custom logo solutions for businesses
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted md:text-[0.95rem] lg:text-base">
               Canvas, non-woven, paper and insulated bags sourced in{" "}
@@ -341,7 +341,7 @@ export default async function HomePage() {
             <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
               Ready to get a quotation?
             </h2>
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-white/90">
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-white">
               Send a reference image or a rough idea. We will tell you what it
               takes to make it, and what it costs, before you commit anything.
             </p>

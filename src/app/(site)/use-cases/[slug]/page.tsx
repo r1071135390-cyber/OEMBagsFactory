@@ -435,7 +435,7 @@ async function UseCaseDetail({
           <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
             Get a quote for {useCase.title.toLowerCase()}
           </h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/90">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-white">
             Send your quantity, artwork and target date. We reply with a
             material recommendation, MOQ and an FOB price within one working
             day.

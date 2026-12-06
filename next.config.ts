@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
   // returns a 500 on every prerendered route. Data caching is handled with
   // `unstable_cache` instead, which works on Workers via the KV incremental
   // cache binding.
+  /**
+   * Image optimization is OFF. The Cloudflare Images binding counts every
+   * unique (source, width, quality, format) combination against a small free
+   * monthly quota ("Free unique transformations by account has been
+   * exhausted", error 9422). With 700+ catalogue images and several responsive
+   * widths each, the quota runs out almost immediately and /_next/image starts
+   * returning 500s for every uncached combination — visibly broken product
+   * photos. Source images are already well compressed (1000x1000 webp/jpg,
+   * 35-80 KB), so serving them directly is safe and removes the dependency.
+   */
+  images: {
+    unoptimized: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

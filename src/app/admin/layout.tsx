@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { geistMono } from "@/lib/fonts";
 
 /**
  * Admin shell. The signed-in chrome and the session guard live in the
@@ -18,5 +19,9 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({
   children,
 }: LayoutProps<"/admin">) {
-  return <div className="min-h-full bg-surface-alt">{children}</div>;
+  return (
+    <div className={`${geistMono.variable} min-h-full bg-surface-alt`}>
+      {children}
+    </div>
+  );
 }

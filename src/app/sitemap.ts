@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllProducts } from "@/lib/data/products";
 import { PRODUCT_MAIN_CATEGORIES } from "@/lib/product-taxonomy";
 import { INDUSTRIES, USE_CASES } from "@/lib/taxonomy";
+import { blogPosts } from "@/lib/blog";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
     { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
     { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
     { path: "/inquiry", priority: 0.8, changeFrequency: "monthly" },
   ];
 
@@ -61,6 +63,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
+    });
+  }
+
+  for (const post of blogPosts) {
+    routes.push({
+      url: absoluteUrl(`/blog/${post.slug}`),
+      lastModified: new Date(`${post.updatedAt}T00:00:00Z`),
+      changeFrequency: "monthly",
+      priority: 0.6,
     });
   }
 

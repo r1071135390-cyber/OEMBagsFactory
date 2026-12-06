@@ -245,7 +245,7 @@ export default async function IndustriesPage() {
             <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
               Tell us your industry
             </h2>
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-white/90">
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-white">
               Share a reference bag, target quantity and delivery date. We will
               come back with material options, MOQ and an indicative price
               within one working day.

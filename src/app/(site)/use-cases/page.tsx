@@ -289,7 +289,7 @@ export default async function UseCasesPage() {
           <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
             Tell us the market you are in and we will send a spec sheet
           </h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/90">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-white">
             Send a reference bag, a photo or a written brief. We reply with
             materials, structure, MOQ and a price within one working day.
           </p>

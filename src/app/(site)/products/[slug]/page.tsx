@@ -8,6 +8,7 @@ import {
   getRelatedProducts,
 } from "@/lib/data/products";
 import { PRODUCT_MERGE_TARGETS } from "@/lib/data/seed-product-overrides";
+import { seoTitleOverrides } from "@/lib/data/seo-title-overrides";
 import { categoryLabel, toStringArray } from "@/lib/data/seed-products";
 import {
   productMainCategoryLabel,
@@ -21,10 +22,18 @@ import {
 } from "@/lib/taxonomy";
 import {
   breadcrumbList,
+  faqPage,
   pageMetadata,
   productJsonLd,
   productMetaDescription,
 } from "@/lib/seo";
+import {
+  productApplications,
+  productFeatureBullets,
+  productOrderingNote,
+  productSourcingRows,
+  productWholesaleFaqs,
+} from "@/lib/product-content";
 import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 
@@ -39,7 +48,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   if (!product) return { title: "Product not found" };
 
   return pageMetadata({
-    title: product.name,
+    title: seoTitleOverrides[product.slug] ?? product.name,
     description: productMetaDescription({
       name: product.name,
       summary: product.summary,
@@ -107,6 +116,10 @@ async function ProductDetail({
   const categoryName = mainCategoryName;
 
   const related = getRelatedProducts(await getAllProducts(), product, 3);
+  const features = productFeatureBullets(product);
+  const applications = productApplications(product);
+  const sourcingRows = productSourcingRows(product);
+  const faqs = productWholesaleFaqs(product);
 
   return (
     <>
@@ -125,6 +138,7 @@ async function ProductDetail({
           { name: product.name, path: `/products/${product.slug}` },
         ])}
       />
+      <JsonLd data={faqPage(faqs)} />
       <JsonLd
         data={productJsonLd({
           name: product.name,
@@ -208,6 +222,31 @@ async function ProductDetail({
             <p className="mt-4 text-base leading-relaxed text-muted">
               {product.description || product.summary}
             </p>
+            <p className="mt-3 text-base leading-relaxed text-muted">
+              {productOrderingNote()}
+            </p>
+
+            {features.length > 0 && (
+              <div className="mt-7">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
+                  Key features
+                </h2>
+                <ul className="mt-3 space-y-2.5">
+                  {features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex gap-3 text-sm leading-relaxed text-muted"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand"
+                      />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {(useCases.length > 0 ||
               industries.length > 0 ||
@@ -333,6 +372,47 @@ async function ProductDetail({
                 </p>
               </div>
             )}
+
+            {applications.length > 0 && (
+              <div className="mt-9">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
+                  Typical applications
+                </h2>
+                <ul className="mt-3 space-y-3">
+                  {applications.map((application) => (
+                    <li
+                      key={application.href}
+                      className="rounded-lg border border-line bg-white px-4 py-3 text-sm leading-relaxed text-muted"
+                    >
+                      <Link
+                        href={application.href}
+                        className="font-semibold text-ink hover:text-brand"
+                      >
+                        {application.title}
+                      </Link>
+                      <span className="mt-1 block">{application.sentence}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="mt-9">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink">
+                Sourcing &amp; lead times
+              </h2>
+              <dl className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-white text-sm">
+                {sourcingRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid gap-1 px-4 py-3 sm:grid-cols-[8.5rem_1fr] sm:gap-4"
+                  >
+                    <dt className="font-medium text-ink">{row.label}</dt>
+                    <dd className="leading-relaxed text-muted">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
           {/* Specification panel */}
@@ -413,6 +493,52 @@ async function ProductDetail({
                   />
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {faqs.length > 0 && (
+        <section className="section border-t border-line">
+          <div className="container-page">
+            <div className="mx-auto max-w-3xl">
+              <p className="section-eyebrow">Buying FAQ</p>
+              <h2 className="section-title mt-2">
+                Wholesale buying questions for this product
+              </h2>
+              <div className="mt-8 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                {faqs.map((faq) => (
+                  <div key={faq.question} className="px-6 py-5">
+                    <h3 className="text-base font-semibold text-ink">
+                      {faq.question}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8 rounded-xl border border-line bg-surface-alt p-6 text-center">
+                <p className="text-base font-semibold text-ink">
+                  Ready to order the {product.name}?
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Send quantity and artwork — MOQ {product.moq.toLocaleString("en-US")} pcs,
+                  samples in 7–10 days, an indicative price within one working
+                  day.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <Link
+                    href={`/inquiry?product=${product.slug}`}
+                    className="btn btn-primary"
+                  >
+                    Request a quote
+                  </Link>
+                  <Link href="/faq" className="btn btn-outline">
+                    More buying questions
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </section>

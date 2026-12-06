@@ -66,6 +66,31 @@ function resolveSubcategories(values: string[]): string[] {
 }
 
 /**
+ * Wholesale-marketplace English replaced with the site's own phrasing.
+ * Keys are the exact strings shipped in the catalogue data; the mapping is
+ * applied to every row (seed and Supabase) in `applyOverrides`, so product
+ * pages, cards and meta descriptions all read the same clean copy.
+ */
+const CUSTOMIZATION_COPY: Record<string, string> = {
+  "Accept Customized Logo": "Custom Logo Available",
+  "Customized Logo Acceptable": "Custom Logo Available",
+  "Custom colour: Customized Color": "Custom Colours Available",
+  "Customized Desgin Accepted": "Custom Design Available",
+  "Customized Designs Supported": "Custom Design Available",
+};
+
+/**
+ * Clean one `customizations` entry. Strings not in the map fall through to a
+ * conservative word-level fix — the standalone "Customized" option inside
+ * structured lists ("Closure: Zipper, Customized, Top handle").
+ */
+function normalizeCustomization(value: string): string {
+  const mapped = CUSTOMIZATION_COPY[value];
+  if (mapped) return mapped;
+  return value.replace(/\bCustomized\b/g, "Custom closure");
+}
+
+/**
  * Apply the optimised product copy and the two-level product axis.
  *
  * The seed catalogue and the Supabase table are both normalised here, so the
@@ -74,9 +99,18 @@ function resolveSubcategories(values: string[]): string[] {
 function applyOverrides(rows: Product[]): Product[] {
   const out: Product[] = [];
   for (const row of rows) {
+    const customizations = toStringArray(row.customizations).map(
+      normalizeCustomization,
+    );
+    // Two source strings can map onto the same clean label.
+    const uniqueCustomizations = [...new Set(customizations)];
+
     const override = PRODUCT_OVERRIDES[row.slug];
     if (!override) {
-      out.push(row);
+      out.push({
+        ...row,
+        customizations: uniqueCustomizations,
+      });
       continue;
     }
     if (override.published === false) continue;
@@ -85,6 +119,7 @@ function applyOverrides(rows: Product[]): Product[] {
     delete copy.published;
     out.push({
       ...row,
+      customizations: uniqueCustomizations,
       ...copy,
       product_categories: auxiliary ?? [],
     });
@@ -382,7 +417,11 @@ function getProductBySlugCached(slug: string): Promise<Product | null> {
 
         if (error) {
           console.error(`[products] lookup failed for ${slug}:`, error.message);
-          return applyOverrides(SEED_PRODUCTS).find((p) => p.slug === slug) ?? null;
+          // A transient Supabase failure must not 404 a live product. The
+          // full catalogue cache (DB rows from the last successful fetch)
+          // covers every listing; the seed catalogue is the final fallback.
+          const catalogue = await getAllProductsCached();
+          return catalogue.find((p) => p.slug === slug) ?? null;
         }
         const row = (data as Product | null) ?? null;
         if (!row) return null;
