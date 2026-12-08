@@ -78,7 +78,7 @@ export default async function CategoryPage({
           `/products/category/${family.slug}`,
           types.map((sub) => ({
             name: sub.title,
-            path: `/products?product=${sub.slug}`,
+            path: `/products/filter?product=${sub.slug}`,
           })),
         )}
       />
@@ -136,7 +136,7 @@ export default async function CategoryPage({
             {types.map((sub) => (
               <li key={sub.slug}>
                 <Link
-                  href={`/products?product=${sub.slug}`}
+                  href={`/products/filter?product=${sub.slug}`}
                   className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-alt px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-brand hover:text-brand"
                 >
                   {sub.title}
@@ -159,7 +159,7 @@ export default async function CategoryPage({
               </h2>
             </div>
             <Link
-              href={`/products?category=${family.slug}`}
+              href={`/products/filter?category=${family.slug}`}
               className="text-sm font-semibold text-brand hover:text-brand-dark"
             >
               Filter the catalogue →
@@ -180,7 +180,7 @@ export default async function CategoryPage({
               </div>
               {products.length > preview.length && (
                 <div className="mt-10">
-                  <Link href={`/products?category=${family.slug}`} className="btn btn-outline">
+                  <Link href={`/products/filter?category=${family.slug}`} className="btn btn-outline">
                     See all {products.length} {family.title.toLowerCase()}
                   </Link>
                 </div>

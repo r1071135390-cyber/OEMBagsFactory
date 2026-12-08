@@ -141,8 +141,8 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     ],
     links: [
       { label: "Drawstring MOQ & logo guide", path: "/blog/wholesale-drawstring-bags-moq-guide" },
-      { label: "Drawstring backpacks", path: "/products?product=drawstring-backpacks" },
-      { label: "Gym drawstring bags", path: "/products?product=gym-drawstring-bags" },
+      { label: "Drawstring backpacks", path: "/products/filter?product=drawstring-backpacks" },
+      { label: "Gym drawstring bags", path: "/products/filter?product=gym-drawstring-bags" },
       { label: "Events & races programme", path: "/use-cases/events-organisations" },
     ],
   },
@@ -183,7 +183,7 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     links: [
       { label: "Travel & tourism programme", path: "/use-cases/travel-tourism" },
       { label: "Business & electronics programme", path: "/use-cases/business-tech" },
-      { label: "Laptop backpacks", path: "/products?product=laptop-backpacks" },
+      { label: "Laptop backpacks", path: "/products/filter?product=laptop-backpacks" },
       { label: "Wholesale FAQ", path: "/faq" },
     ],
   },
@@ -224,7 +224,7 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     links: [
       { label: "Sports & fitness programme", path: "/use-cases/sports-fitness" },
       { label: "Travel & tourism programme", path: "/use-cases/travel-tourism" },
-      { label: "Team kit bags", path: "/products?product=team-bags" },
+      { label: "Team kit bags", path: "/products/filter?product=team-bags" },
       { label: "Wholesale FAQ", path: "/faq" },
     ],
   },
@@ -266,7 +266,7 @@ export const categoryGuides: Record<string, CategoryGuide> = {
       { label: "Food delivery programme", path: "/use-cases/food-delivery" },
       { label: "Food delivery platforms industry", path: "/industries/food-delivery-platforms" },
       { label: "Restaurants & catering industry", path: "/industries/restaurants-catering" },
-      { label: "Cooler backpacks", path: "/products?product=cooler-backpacks" },
+      { label: "Cooler backpacks", path: "/products/filter?product=cooler-backpacks" },
     ],
   },
 
@@ -305,8 +305,8 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     ],
     links: [
       { label: "Cosmetic & toiletry OEM guide", path: "/blog/custom-cosmetic-toiletry-bags-oem-guide" },
-      { label: "Cosmetic pouches", path: "/products?product=cosmetic-pouches" },
-      { label: "Travel wash bags", path: "/products?product=travel-wash-bags" },
+      { label: "Cosmetic pouches", path: "/products/filter?product=cosmetic-pouches" },
+      { label: "Travel wash bags", path: "/products/filter?product=travel-wash-bags" },
       { label: "Beauty & personal care programme", path: "/use-cases/beauty-care" },
     ],
   },
@@ -346,8 +346,8 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     ],
     links: [
       { label: "Business & electronics programme", path: "/use-cases/business-tech" },
-      { label: "Laptop sleeves", path: "/products?product=laptop-sleeves" },
-      { label: "Electronics organizer bags", path: "/products?product=electronics-organizer-bags" },
+      { label: "Laptop sleeves", path: "/products/filter?product=laptop-sleeves" },
+      { label: "Electronics organizer bags", path: "/products/filter?product=electronics-organizer-bags" },
       { label: "Wholesale FAQ", path: "/faq" },
     ],
   },
@@ -387,7 +387,7 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     ],
     links: [
       { label: "Travel & tourism programme", path: "/use-cases/travel-tourism" },
-      { label: "Packing cubes", path: "/products?product=packing-cubes" },
+      { label: "Packing cubes", path: "/products/filter?product=packing-cubes" },
       { label: "Industries we supply", path: "/industries" },
       { label: "Wholesale FAQ", path: "/faq" },
     ],
@@ -429,7 +429,7 @@ export const categoryGuides: Record<string, CategoryGuide> = {
     links: [
       { label: "Gifts & festive programme", path: "/use-cases/gift-festive" },
       { label: "Retail store & wholesale programme", path: "/use-cases/retail-store" },
-      { label: "Luxury paper bags", path: "/products?product=luxury-paper-bags" },
+      { label: "Luxury paper bags", path: "/products/filter?product=luxury-paper-bags" },
       { label: "Wholesale FAQ", path: "/faq" },
     ],
   },

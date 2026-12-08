@@ -6,7 +6,10 @@
  * produces the same canonical URL for the same selection.
  *
  * Multi-value parameters are comma separated:
- *   /products?use=promotional,fashion-retail
+ *   /products/filter?use=promotional,fashion-retail
+ *
+ * The unfiltered catalogue (`/products`) is a static file, so every URL that
+ * carries a query goes to `/products/filter`, which is rendered on request.
  */
 
 export type CatalogueState = {
@@ -81,7 +84,7 @@ export function buildCatalogueHref(
     params.set(key, values.join(","));
   }
   const query = params.toString();
-  return query ? `/products?${query}` : "/products";
+  return query ? `/products/filter?${query}` : "/products";
 }
 
 export function toggleValue(list: string[], value: string): string[] {

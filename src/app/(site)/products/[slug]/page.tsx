@@ -178,7 +178,7 @@ async function ProductDetail({
               <>
                 <span aria-hidden="true">/</span>
                 <Link
-                  href={`/products?product=${subCategory}`}
+                  href={`/products/filter?product=${subCategory}`}
                   className="hover:text-brand"
                 >
                   {subCategoryName}
@@ -261,7 +261,7 @@ async function ProductDetail({
                       {
                         key: subCategory,
                         label: subCategoryName,
-                        href: `/products?product=${subCategory}`,
+                        href: `/products/filter?product=${subCategory}`,
                       },
                     ]}
                   />
@@ -272,7 +272,7 @@ async function ProductDetail({
                     items={productCategories.map((slug) => ({
                       key: slug,
                       label: productCategoryLabel(slug),
-                      href: `/products?product=${slug}`,
+                      href: `/products/filter?product=${slug}`,
                     }))}
                   />
                 )}
@@ -302,7 +302,7 @@ async function ProductDetail({
                     items={businessModels.map((slug) => ({
                       key: slug,
                       label: businessModelLabel(slug),
-                      href: `/products?model=${slug}`,
+                      href: `/products/filter?model=${slug}`,
                     }))}
                   />
                 )}

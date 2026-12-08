@@ -211,7 +211,7 @@ async function UseCaseDetail({
                 ))}
               </div>
               <Link
-                href={`/products?use=${useCase.slug}`}
+                href={`/products/filter?use=${useCase.slug}`}
                 className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-brand-dark"
               >
                 View all {products.length} models in the catalogue →
@@ -278,7 +278,7 @@ async function UseCaseDetail({
               {marketCategories.map((slug) => (
                 <li key={slug}>
                   <Link
-                    href={`/products?product=${slug}`}
+                    href={`/products/filter?product=${slug}`}
                     className="inline-block rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand"
                   >
                     {productCategoryLabel(slug)}
@@ -448,7 +448,7 @@ async function UseCaseDetail({
               Request a quote
             </Link>
             <Link
-              href={`/products?use=${useCase.slug}`}
+              href={`/products/filter?use=${useCase.slug}`}
               className="btn btn-ghost-light"
             >
               Filter the catalogue

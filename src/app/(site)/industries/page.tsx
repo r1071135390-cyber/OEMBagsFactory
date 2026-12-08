@@ -177,7 +177,7 @@ export default async function IndustriesPage() {
                       Industry guide →
                     </Link>
                     <Link
-                      href={`/products?industry=${industry.slug}`}
+                      href={`/products/filter?industry=${industry.slug}`}
                       className="text-muted hover:text-brand"
                     >
                       {count} product{count === 1 ? "" : "s"}

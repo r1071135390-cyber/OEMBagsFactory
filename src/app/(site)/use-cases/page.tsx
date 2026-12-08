@@ -198,7 +198,7 @@ export default async function UseCasesPage() {
                   ))}
                 </ul>
                 <Link
-                  href={`/products?model=${model.slug}`}
+                  href={`/products/filter?model=${model.slug}`}
                   className="mt-auto pt-5 text-sm font-semibold text-brand hover:text-brand-dark"
                 >
                   View products in this model →

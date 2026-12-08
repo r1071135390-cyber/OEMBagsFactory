@@ -138,7 +138,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Browse the [cosmetic and toiletry bag family](/products/category/cosmetic-toiletry-bags) — including [cosmetic pouches](/products?product=cosmetic-pouches), [toiletry bags](/products?product=toiletry-bags) and [travel wash bags](/products?product=travel-wash-bags) — see the [beauty and personal care programme](/use-cases/beauty-care), or send quantities, artwork and target date through the [quote form](/inquiry). The [full FAQ](/faq) covers certifications, shipping and payment terms, and the [drawstring MOQ guide](/blog/wholesale-drawstring-bags-moq-guide) covers the other end of the price spectrum.",
+        text: "Browse the [cosmetic and toiletry bag family](/products/category/cosmetic-toiletry-bags) — including [cosmetic pouches](/products/filter?product=cosmetic-pouches), [toiletry bags](/products/filter?product=toiletry-bags) and [travel wash bags](/products/filter?product=travel-wash-bags) — see the [beauty and personal care programme](/use-cases/beauty-care), or send quantities, artwork and target date through the [quote form](/inquiry). The [full FAQ](/faq) covers certifications, shipping and payment terms, and the [drawstring MOQ guide](/blog/wholesale-drawstring-bags-moq-guide) covers the other end of the price spectrum.",
       },
     ],
     faqs: [

@@ -191,7 +191,7 @@ async function IndustryDetail({
                 ))}
               </div>
               <Link
-                href={`/products?industry=${industry.slug}`}
+                href={`/products/filter?industry=${industry.slug}`}
                 className="mt-8 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-brand-dark"
               >
                 View all {products.length} {industry.title.toLowerCase()} models
