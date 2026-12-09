@@ -146,7 +146,7 @@ function Pager({
     if (target <= 1) return base;
     // Page 2+ of the unfiltered catalogue is still a dynamic view.
     const pagedBase = base === "/products" ? "/products/filter" : base;
-    return `${pagedBase}?page=${target}`;
+    return `${pagedBase}${pagedBase.includes("?") ? "&" : "?"}page=${target}`;
   };
 
   const windowStart = Math.max(1, Math.min(page - 2, totalPages - 4));
