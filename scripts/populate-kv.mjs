@@ -1,6 +1,10 @@
-// Copies the build-time incremental cache (`.open-next/cache`) into the remote
-// KV namespace. Run after `opennextjs-cloudflare build`, before or after
-// `wrangler deploy`.
+// Copies the build-time data cache (`.open-next/cache/__fetch`, what
+// `unstable_cache` produces) into the remote KV namespace. Run after
+// `opennextjs-cloudflare build`, before or after `wrangler deploy`.
+//
+// Only the fetch entries are written. The page entries are prerendered pages
+// that are served as static assets, so their KV copies are never read, and the
+// Workers Free plan allows 1,000 KV writes per day for the whole account.
 //
 // `opennextjs-cloudflare deploy` and `upload` do this with one
 // `wrangler kv bulk put` process per batch of 25 entries. The cache is about
@@ -86,10 +90,16 @@ const entries = listFiles(cacheDir)
     return {
       key: `${prefix}/${buildId}/${hash}.${isFetch ? "fetch" : "cache"}`,
       fullPath,
+      isFetch,
     };
   })
-  // What dynamic routes read at run time goes first.
+  .filter((entry) => entry.isFetch)
   .sort((a, b) => Number(b.key.endsWith(".fetch")) - Number(a.key.endsWith(".fetch")));
+
+if (entries.length === 0) {
+  console.error("populate-kv: no fetch cache entries in .open-next/cache");
+  process.exit(1);
+}
 
 const batches = [];
 let batch = [];
@@ -127,8 +137,7 @@ if (!namespaceId) {
 const bulk = `/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/bulk`;
 
 console.log(
-  `populate-kv: ${entries.length} cache entries (${entries.filter((e) => e.key.endsWith(".fetch")).length} fetch), ` +
-    `${batches.length} batches`,
+  `populate-kv: ${entries.length} fetch cache entries, ${batches.length} batches`,
 );
 
 async function put(items) {
