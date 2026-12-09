@@ -22,6 +22,12 @@
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://oembagsfactory.com"
   },
+  // Workers Logs: per-request URL, IP, colo and outcome, kept 7 days.
+  // Read them with `npm run cf:request-log`.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true }
+  },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
