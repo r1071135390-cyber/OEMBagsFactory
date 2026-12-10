@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  // Thin wrapper around .open-next/worker.js that answers crawlers on
+  // /products/filter with a short page (see worker-entry.mjs).
+  "main": "worker-entry.mjs",
   "name": "oembagsfactory",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
