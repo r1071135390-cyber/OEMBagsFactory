@@ -10,8 +10,7 @@
     "lint": "node scripts/run-real.mjs eslint eslint",
     "typecheck": "node scripts/run-real.mjs typescript tsc --noEmit",
     "cf:build": "node scripts/run-real.mjs @opennextjs/cloudflare opennextjs-cloudflare build && node scripts/static-assets.mjs",
-    "cf:deploy": "node scripts/run-real.mjs wrangler wrangler deploy --config wrangler.jsonc && node scripts/populate-kv.mjs",
-    "cf:populate-cache": "node scripts/populate-kv.mjs",
+    "cf:deploy": "node scripts/run-real.mjs wrangler wrangler deploy --config wrangler.jsonc",
     "cf:request-log": "node scripts/request-log.mjs",
     "cf:preview": "node scripts/run-real.mjs @opennextjs/cloudflare opennextjs-cloudflare preview",
     "cf:dev": "node scripts/run-real.mjs wrangler wrangler dev"
